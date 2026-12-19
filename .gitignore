@@ -24,10 +24,12 @@ npm-debug.log*
 *.test
 *.out
 backend/main
+backend/.env=
 backend/server
 backend/bin/
 backend/tmp/
-go.work
+go.work'
+frontend/.env.local
 
 # OS / Editor
 .DS_Store
