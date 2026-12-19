@@ -1,0 +1,159 @@
+@import "tailwindcss";
+
+/*
+  Design tokens "Sage Calm"
+  ---------------------------------------------------------------
+  Seluruh komponen memakai kelas Tailwind `indigo-*` sebagai warna aksen dan `slate-*` sebagai netral.
+  Daripada mengedit ratusan className satu per satu, kita menimpa palet-nya di sini sehingga
+  SELURUH aplikasi otomatis berganti ke aksen sage green + netral hangat (off-white) yang lembut di mata.
+*/
+@theme {
+  /* Aksen utama: sage / forest green kalem */
+  --color-indigo-50: #f3f7f3;
+  --color-indigo-100: #e4ede5;
+  --color-indigo-200: #c9dccb;
+  --color-indigo-300: #a3c2a7;
+  --color-indigo-400: #7aa381;
+  --color-indigo-500: #5a8761;
+  --color-indigo-600: #46704d;
+  --color-indigo-700: #3a5b40;
+  --color-indigo-800: #304a35;
+  --color-indigo-900: #283c2c;
+  --color-indigo-950: #142018;
+
+  /* Netral hangat (off-white) menggantikan slate biru-dingin */
+  --color-slate-50: #f6f5f0;
+  --color-slate-100: #eeede6;
+  --color-slate-200: #e2e0d6;
+  --color-slate-300: #cdcabd;
+  --color-slate-400: #9a978b;
+  --color-slate-500: #706d62;
+  --color-slate-600: #55534a;
+  --color-slate-700: #403e37;
+  --color-slate-800: #2b2a25;
+  --color-slate-900: #1b1b17;
+  --color-slate-950: #0f0f0c;
+
+  /* Bayangan lembut & tipis (lebih ringan di GPU HP dibanding blur besar) */
+  --shadow-2xs: 0 1px 1px rgb(38 48 38 / 0.04);
+  --shadow-xs: 0 1px 2px rgb(38 48 38 / 0.06);
+  --shadow-sm: 0 2px 8px -2px rgb(38 48 38 / 0.08), 0 1px 2px rgb(38 48 38 / 0.04);
+  --shadow-md: 0 6px 16px -6px rgb(38 48 38 / 0.12);
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-slate-50);
+  color: var(--color-slate-900);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Fokus keyboard yang jelas tapi tidak mengganggu pengguna sentuh/mouse */
+:focus-visible {
+  outline: 2px solid var(--color-indigo-500);
+  outline-offset: 2px;
+}
+
+/* Hindari teks/URL panjang melebarkan layout di HP */
+p,
+li,
+h1,
+h2,
+h3,
+h4,
+span {
+  overflow-wrap: anywhere;
+}
+
+/* Elemen interaktif: tidak ada delay double-tap-zoom di HP */
+button,
+a,
+input,
+select,
+textarea,
+[role="button"] {
+  touch-action: manipulation;
+}
+
+/* Transisi ringan bawaan untuk tombol & tautan (hanya warna, murah di GPU) */
+button,
+a {
+  transition-property: color, background-color, border-color, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+/* Skeleton ringan: hanya animasi opacity (tanpa shimmer gradient yang berat) */
+.skeleton {
+  background-color: var(--color-slate-200);
+  border-radius: 0.75rem;
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/*
+  Aturan di bawah sengaja TIDAK di dalam @layer agar menang atas utility Tailwind lama
+  (kita ingin jaminan global: tidak ada auto-zoom iOS & target sentuh nyaman).
+*/
+
+/* iOS Safari auto-zoom jika font input < 16px */
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* Target sentuh minimal 44px untuk input & tombol di layar sentuh */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select {
+    min-height: 44px;
+  }
+
+  :where(button):not([data-compact]) {
+    min-height: 44px;
+  }
+}
+
+/* Hormati pengguna yang mematikan animasi di perangkatnya */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,9 @@
+# Jangan masukkan rahasia lokal maupun artifact build Windows ke Docker image
+.env
+.env.*
+!.env.example
+*.exe
+*.test
+*.out
+bin/
+tmp/

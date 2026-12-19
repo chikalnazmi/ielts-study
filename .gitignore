@@ -1,0 +1,34 @@
+# Local reference books & PDFs (never push to GitHub)
+references/
+bahan/
+
+# Environment & secrets (exclude examples)
+.env
+.env.*
+!.env.example
+!.env.local.example
+.neon
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+
+# Go binaries & build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+backend/main
+backend/server
+backend/bin/
+backend/tmp/
+go.work
+
+# OS / Editor
+.DS_Store
+Thumbs.db
