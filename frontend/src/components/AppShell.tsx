@@ -1,11 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpenText,
   ClipboardCheck,
-  GraduationCap,
   LayoutDashboard,
   Library,
   LogOut,
@@ -222,9 +222,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               href="/"
               className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-slate-50"
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-                <GraduationCap className="h-5 w-5" />
-              </div>
+              <Image
+                src="/logo.jpg"
+                alt="English Journal Hub Logo"
+                width={40}
+                height={40}
+                priority
+                className="h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm"
+              />
               <div>
                 <p className="text-[15px] font-semibold tracking-tight text-slate-900">
                   Journal Hub
@@ -310,9 +315,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Top Bar (ringan tanpa blur GPU) */}
       <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-slate-200/90 bg-white px-3 py-2 md:hidden">
         <Link href="/" className="flex min-w-0 items-center gap-2">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <GraduationCap className="h-4 w-4" />
-          </div>
+          <Image
+            src="/logo.jpg"
+            alt="English Journal Hub Logo"
+            width={32}
+            height={32}
+            priority
+            className="h-8 w-8 shrink-0 rounded-xl object-cover"
+          />
           <div className="min-w-0">
             <p className="truncate text-[13px] font-semibold leading-tight text-slate-900">
               Journal Hub

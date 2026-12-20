@@ -1,9 +1,9 @@
 "use client";
 
+import Image from "next/image";
 import { Fragment, useState } from "react";
 import {
   AlertCircle,
-  GraduationCap,
   KeyRound,
   Loader2,
   LogIn,
@@ -84,9 +84,14 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
 
           <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm sm:p-8">
             <div className="flex flex-col items-center text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm">
-                <GraduationCap className="h-7 w-7" />
-              </div>
+              <Image
+                src="/logo.jpg"
+                alt="English Journal Hub Logo"
+                width={56}
+                height={56}
+                priority
+                className="h-14 w-14 rounded-2xl object-cover shadow-sm"
+              />
               <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
                 English Journal Hub
               </h1>
