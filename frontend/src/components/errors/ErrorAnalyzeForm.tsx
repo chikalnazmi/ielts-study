@@ -51,7 +51,7 @@ export default function ErrorAnalyzeForm({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [logDate, setLogDate] = useState<string>(
-    defaultDate || getLocalDateString()
+    defaultDate || getLocalDateString(),
   );
   const [inputMode, setInputMode] = useState<InputMode>("screenshot_ocr");
 
@@ -73,7 +73,7 @@ export default function ErrorAnalyzeForm({
 
   // Hasil Analisis (bisa disunting ringan sebelum disimpan)
   const [sourceType, setSourceType] = useState<"screenshot_ocr" | "text">(
-    "screenshot_ocr"
+    "screenshot_ocr",
   );
   const [category, setCategory] = useState<string>("Tenses");
   const [questionText, setQuestionText] = useState<string>("");
@@ -95,7 +95,7 @@ export default function ErrorAnalyzeForm({
   const [draftSentence, setDraftSentence] = useState<string>("");
   const [checkingSentence, setCheckingSentence] = useState<boolean>(false);
   const [sentenceHint, setSentenceHint] = useState<GuidedSentenceResult | null>(
-    null
+    null,
   );
   const [sentencePassedBanner, setSentencePassedBanner] = useState<
     string | null
@@ -116,11 +116,16 @@ export default function ErrorAnalyzeForm({
     };
   }, [previewUrl]);
 
+  const resultPanel = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (analysisReady) resultPanel.current?.scrollIntoView({ block: "start" });
+  }, [analysisReady]);
+  const imageVersion = useRef(0);
   const validateAndAttachFile = useCallback((file: File) => {
     setAnalyzeError(null);
     if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
       setAnalyzeError(
-        "Format gambar harus PNG, JPEG, atau WebP agar dapat dibaca AI."
+        "Format gambar harus PNG, JPEG, atau WebP agar dapat dibaca AI.",
       );
       return;
     }
@@ -129,6 +134,16 @@ export default function ErrorAnalyzeForm({
       return;
     }
 
+    setAnalysisReady(false);
+    setRawQuestion("");
+    setRawWrongAnswer("");
+    setRawCorrectAnswer("");
+    setPassedSentences([]);
+    setDraftSentence("");
+    setSentenceHint(null);
+    setSentencePassedBanner(null);
+    setPersonalTakeaway("");
+    imageVersion.current++;
     const objectUrl = URL.createObjectURL(file);
     setImageFile(file);
     setPreviewUrl((prev) => {
@@ -139,7 +154,7 @@ export default function ErrorAnalyzeForm({
 
   // Dukungan Paste Screenshot langsung dari Clipboard (Ctrl+V) di desktop
   useEffect(() => {
-    if (!isOpen || inputMode !== "screenshot_ocr") {
+    if (!isOpen || inputMode !== "screenshot_ocr" || analysisReady || analyzing || saving) {
       return;
     }
 
@@ -162,9 +177,10 @@ export default function ErrorAnalyzeForm({
 
     window.addEventListener("paste", handlePaste);
     return () => window.removeEventListener("paste", handlePaste);
-  }, [isOpen, inputMode, validateAndAttachFile]);
+  }, [isOpen, inputMode, validateAndAttachFile, analysisReady, analyzing, saving]);
 
   const handleClearImage = () => {
+    imageVersion.current++;
     setImageFile(null);
     setPreviewUrl((prev) => {
       if (prev) URL.revokeObjectURL(prev);
@@ -210,7 +226,7 @@ export default function ErrorAnalyzeForm({
 
     if (inputMode === "screenshot_ocr" && !imageFile) {
       setAnalyzeError(
-        "Pilih, tarik (drag & drop), atau tempel (Ctrl+V) screenshot soal Estudyme dulu."
+        "Pilih, tarik (drag & drop), atau tempel (Ctrl+V) screenshot soal Estudyme dulu.",
       );
       return;
     }
@@ -220,6 +236,7 @@ export default function ErrorAnalyzeForm({
       return;
     }
 
+    const requestVersion = imageVersion.current;
     setAnalyzing(true);
     try {
       let res: AnalyzeErrorResult;
@@ -250,6 +267,7 @@ export default function ErrorAnalyzeForm({
         });
       }
 
+      if (requestVersion !== imageVersion.current) return;
       setSourceType(res.source_type);
       setCategory(res.category || "Lainnya");
       setQuestionText(res.question_text);
@@ -265,7 +283,11 @@ export default function ErrorAnalyzeForm({
       setUserActualReason("");
       setAnalysisReady(true);
     } catch (err) {
-      if (err instanceof ApiError && err.code === "AI_PROVIDER_NOT_CONFIGURED") {
+      if (requestVersion !== imageVersion.current) return;
+      if (
+        err instanceof ApiError &&
+        err.code === "AI_PROVIDER_NOT_CONFIGURED"
+      ) {
         setAiNotConfigured(true);
         setAnalyzeError(err.message);
       } else if (err instanceof Error) {
@@ -288,7 +310,7 @@ export default function ErrorAnalyzeForm({
     setPracticeInstruction("");
     setIsManualMode(true);
     setAiPredictedReason(
-      "Mode manual aktif — catat sendiri alasan kenapa tadi memilih jawaban awal."
+      "Mode manual aktif — catat sendiri alasan kenapa tadi memilih jawaban awal.",
     );
     setAiProviderUsed("");
     setReasonDecision("custom");
@@ -306,6 +328,7 @@ export default function ErrorAnalyzeForm({
       return;
     }
 
+    const requestVersion = imageVersion.current;
     setCheckingSentence(true);
     setSentenceHint(null);
     try {
@@ -320,9 +343,10 @@ export default function ErrorAnalyzeForm({
             practice_instruction: practiceInstruction,
             sentence: trimmed,
           }),
-        }
+        },
       );
 
+      if (requestVersion !== imageVersion.current) return;
       if (res.is_correct) {
         setPassedSentences((prev) => [...prev, trimmed]);
         setDraftSentence("");
@@ -330,14 +354,18 @@ export default function ErrorAnalyzeForm({
         setSentencePassedBanner(
           res.hint_id
             ? `Keren! Kalimat #${passedSentences.length + 1} sudah tepat. Mau coba bikin lagi? (${res.hint_id})`
-            : `Keren! Kalimat #${passedSentences.length + 1} sudah tepat. Mau coba bikin lagi?`
+            : `Keren! Kalimat #${passedSentences.length + 1} sudah tepat. Mau coba bikin lagi?`,
         );
       } else {
         // No-Spoiler: pertahankan draftSentence agar user mengedit sendiri
         setSentenceHint(res);
       }
     } catch (err) {
-      if (err instanceof ApiError && err.code === "AI_PROVIDER_NOT_CONFIGURED") {
+      if (requestVersion !== imageVersion.current) return;
+      if (
+        err instanceof ApiError &&
+        err.code === "AI_PROVIDER_NOT_CONFIGURED"
+      ) {
         setAiNotConfigured(true);
         setSentenceError(err.message);
       } else if (err instanceof Error) {
@@ -360,11 +388,21 @@ export default function ErrorAnalyzeForm({
     setSentenceHint(null);
     setPassedSentences((prev) => [...prev, trimmed]);
     setDraftSentence("");
-    setSentencePassedBanner("Kalimat ditambahkan ke daftar latihan (Mode Manual).");
+    setSentencePassedBanner(
+      "Kalimat ditambahkan ke daftar latihan (Mode Manual).",
+    );
   };
+
+  const answerMatches =
+    Boolean(correctAnswer.trim()) &&
+    userWrongAnswer.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
+  const askReason =
+    !answerMatches &&
+    Boolean(userWrongAnswer.trim() && aiPredictedReason.trim());
 
   const handleSaveInsight = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving || analyzing || checkingSentence) return;
     setSaveError(null);
 
     if (!logDate) {
@@ -375,16 +413,14 @@ export default function ErrorAnalyzeForm({
       setSaveError("Teks soal wajib diisi sebelum disimpan.");
       return;
     }
-    if (reasonDecision === "none") {
+    if (askReason && reasonDecision === "none") {
       setSaveError(
-        "Pilih dulu validasi alasan: apakah analisa AI sudah tepat atau tulis alasan versimu sendiri."
+        "Pilih dulu validasi alasan: apakah analisa AI sudah tepat atau tulis alasan versimu sendiri.",
       );
       return;
     }
-    if (reasonDecision === "custom" && !userActualReason.trim()) {
-      setSaveError(
-        "Tuliskan sebentar alasan versimu di kotak yang tersedia."
-      );
+    if (askReason && reasonDecision === "custom" && !userActualReason.trim()) {
+      setSaveError("Tuliskan sebentar alasan versimu di kotak yang tersedia.");
       return;
     }
 
@@ -398,10 +434,10 @@ export default function ErrorAnalyzeForm({
       ai_explanation: aiExplanation.trim(),
       target_pattern: targetPattern.trim(),
       practice_instruction: practiceInstruction.trim(),
-      ai_predicted_reason: aiPredictedReason.trim(),
-      is_reason_accurate: reasonDecision === "accurate",
+      ai_predicted_reason: askReason ? aiPredictedReason.trim() : "",
+      is_reason_accurate: askReason && reasonDecision === "accurate",
       user_actual_reason:
-        reasonDecision === "custom" ? userActualReason.trim() : "",
+        askReason && reasonDecision === "custom" ? userActualReason.trim() : "",
       personal_takeaway: personalTakeaway.trim(),
       ai_provider: aiProviderUsed,
       sentences: passedSentences,
@@ -421,7 +457,7 @@ export default function ErrorAnalyzeForm({
       setSaveError(
         err instanceof Error
           ? err.message
-          : "Gagal menyimpan catatan refleksi."
+          : "Gagal menyimpan catatan refleksi.",
       );
     } finally {
       setSaving(false);
@@ -450,8 +486,7 @@ export default function ErrorAnalyzeForm({
             </span>
           </div>
           <p className="mt-1 text-sm text-slate-600">
-            Ubah soal yang terlewat menjadi catatan pola jangka panjang tanpa
-            membebani memori atau penyimpanan.
+            Unggah satu soal atau pilih teks. Periksa hasilnya, lalu tulis apa yang ingin kamu ingat.
           </p>
         </div>
 
@@ -465,6 +500,11 @@ export default function ErrorAnalyzeForm({
         </button>
       </div>
 
+      <ol className="error-steps">
+        {["Masukkan soal", "Periksa hasil", "Refleksi"].map((name, i) =>
+          <li key={name} aria-current={i === (!analysisReady ? 0 : reasonDecision !== "none" || personalTakeaway.trim() ? 2 : 1) ? "step" : undefined}>{i + 1}. {name}</li>)}
+      </ol>
+      <fieldset disabled={analyzing || saving || checkingSentence} className="min-w-0">
       {/* Baris Tanggal & Switcher Tab Input */}
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-12 sm:items-end">
         <div className="sm:col-span-4">
@@ -490,6 +530,7 @@ export default function ErrorAnalyzeForm({
           <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
             <button
               type="button"
+              disabled={analysisReady}
               onClick={() => setInputMode("screenshot_ocr")}
               className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                 inputMode === "screenshot_ocr"
@@ -498,11 +539,12 @@ export default function ErrorAnalyzeForm({
               }`}
             >
               <ImageIcon className="h-4 w-4" />
-              <span>📷 Screenshot (OCR)</span>
+              <span>Screenshot</span>
             </button>
 
             <button
               type="button"
+              disabled={analysisReady}
               onClick={() => setInputMode("text")}
               className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
                 inputMode === "text"
@@ -511,7 +553,7 @@ export default function ErrorAnalyzeForm({
               }`}
             >
               <FileText className="h-4 w-4" />
-              <span>📝 Copy-Paste Teks</span>
+              <span>Teks</span>
             </button>
           </div>
         </div>
@@ -523,8 +565,7 @@ export default function ErrorAnalyzeForm({
           <div className="flex items-start gap-2 rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5 text-xs font-medium text-teal-900 sm:text-sm">
             <ShieldCheck className="mt-0.5 h-4.5 w-4.5 shrink-0 text-teal-600" />
             <span>
-              <strong>🔒 OCR In-Memory:</strong> Gambar hanya dibaca AI di RAM
-              lalu langsung dibuang (tidak disimpan ke server atau database).
+              Gambar hanya dipakai sementara untuk membaca soal, tidak disimpan.
             </span>
           </div>
 
@@ -625,6 +666,7 @@ export default function ErrorAnalyzeForm({
               Teks Soal Estudyme
             </label>
             <textarea
+              readOnly={analysisReady}
               id="error-raw-question"
               rows={3}
               value={rawQuestion}
@@ -643,6 +685,7 @@ export default function ErrorAnalyzeForm({
                 Pilihan Awal (Opsional)
               </label>
               <input
+                readOnly={analysisReady}
                 id="error-raw-wrong"
                 type="text"
                 value={rawWrongAnswer}
@@ -659,6 +702,7 @@ export default function ErrorAnalyzeForm({
                 Jawaban Tepat (Opsional)
               </label>
               <input
+                readOnly={analysisReady}
                 id="error-raw-right"
                 type="text"
                 value={rawCorrectAnswer}
@@ -676,7 +720,7 @@ export default function ErrorAnalyzeForm({
         <button
           type="button"
           onClick={handleAnalyze}
-          disabled={analyzing}
+          disabled={analyzing || analysisReady}
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {analyzing ? (
@@ -685,7 +729,9 @@ export default function ErrorAnalyzeForm({
             <Bot className="h-4 w-4" />
           )}
           <span>
-            {analyzing ? "Membedah Soal..." : "🤖 Bedah Soal dengan AI"}
+            {analyzing
+              ? "Membedah Soal..."
+              : analysisReady ? "Sunting hasil di bawah" : "Deteksi soal, pilihan & kunci dengan AI"}
           </span>
         </button>
 
@@ -712,24 +758,39 @@ export default function ErrorAnalyzeForm({
                 onClick={handleOpenManualPanel}
                 className="rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100"
               >
-                ✏️ Isi Analisis &amp; Refleksi Secara Manual
+                Isi secara manual
               </button>
             )}
           </div>
         </div>
       )}
 
+      </fieldset>
+      {analysisReady && <button type="button" className="review-link" disabled={saving || checkingSentence}
+        onClick={() => {
+          if (window.confirm("Kembali ke input awal dan hapus hasil serta refleksi yang belum disimpan?")) {
+            setAnalysisReady(false);
+            setPassedSentences([]);
+            setPersonalTakeaway("");
+            setDraftSentence("");
+            setSentenceHint(null);
+            setSaveError(null);
+            setUserActualReason("");
+          }
+        }}>Ubah input awal</button>}
       {/* PANEL HASIL ANALISIS + VALIDASI ALASAN + CATATAN PELAJARAN + MULTI-KALIMAT */}
       {analysisReady && (
         <form
+          ref={resultPanel}
           onSubmit={handleSaveInsight}
           className="mt-6 space-y-5 border-t border-slate-200 pt-5"
         >
+          <p className="review-note">Cocokkan teks dan kunci dengan soal asli. Kamu bisa menyunting hasilnya. Isi jawaban benar agar soal bisa masuk review.</p>
           {/* 1. Ringkasan Soal & Pilihan (Palet Tenang Anti-Beban) */}
           <div className="space-y-3.5 rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-slate-900">
-                Hasil Bedah Pola Soal
+                Periksa hasil bedah soal
               </h3>
 
               <div className="flex items-center gap-2">
@@ -751,7 +812,7 @@ export default function ErrorAnalyzeForm({
                     </option>
                   ))}
                   {!ERROR_CATEGORIES.includes(
-                    category as (typeof ERROR_CATEGORIES)[number]
+                    category as (typeof ERROR_CATEGORIES)[number],
                   ) && <option value={category}>{category}</option>}
                 </select>
               </div>
@@ -773,13 +834,21 @@ export default function ErrorAnalyzeForm({
               />
             </div>
 
+            <p role="status" className="text-sm font-semibold text-slate-700">
+              {!userWrongAnswer.trim() || !correctAnswer.trim()
+                ? "Ada jawaban yang belum terbaca. Periksa gambar atau lengkapi kolom yang kosong."
+                : userWrongAnswer.trim().toLowerCase() ===
+                    correctAnswer.trim().toLowerCase()
+                  ? "Pilihanmu sesuai kunci. Pelajari alasannya di bawah."
+                  : "Pilihan dan kunci berbeda. Cek hasil deteksi sebelum menyimpan."}
+            </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-slate-200 bg-slate-100/80 p-3">
                 <label
                   htmlFor="error-result-wrong"
                   className="block text-xs font-bold uppercase tracking-wide text-slate-600"
                 >
-                  Pilihan Awal (Slate Netral)
+                  Jawabanmu
                 </label>
                 <input
                   id="error-result-wrong"
@@ -796,7 +865,7 @@ export default function ErrorAnalyzeForm({
                   htmlFor="error-result-correct"
                   className="block text-xs font-bold uppercase tracking-wide text-teal-800"
                 >
-                  ✅ Jawaban Tepat
+                  Kunci jawaban
                 </label>
                 <input
                   id="error-result-correct"
@@ -827,66 +896,81 @@ export default function ErrorAnalyzeForm({
             </div>
           </div>
 
-          {/* 2. Kotak Validasi Prediksi Alasan (Wajib) */}
-          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
-            <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">
-              Prediksi Alasan AI (Kenapa Sempat Memilih Itu)
+          {answerMatches && (
+            <p
+              role="status"
+              className="rounded-xl bg-emerald-50 p-3 text-emerald-900"
+            >
+              Jawabanmu sesuai kunci. Kamu bisa langsung menyimpan pola yang
+              ingin diingat.
             </p>
-            <p className="mt-1.5 rounded-xl bg-white/90 px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-800">
-              {aiPredictedReason ||
-                "AI belum menampilkan prediksi khusus. Kamu bisa menuliskan alasanmu sendiri di bawah."}
+          )}
+          {!correctAnswer.trim() && (
+            <p role="status" className="rounded-xl bg-amber-50 p-3">
+              Kunci belum terisi. Isi kunci agar soal bisa dijadwalkan untuk
+              review.
             </p>
+          )}
+          {askReason && (
+            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4">
+              <p className="text-xs font-bold uppercase tracking-wide text-indigo-700">
+                Prediksi Alasan AI (Kenapa Sempat Memilih Itu)
+              </p>
+              <p className="mt-1.5 rounded-xl bg-white/90 px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-800">
+                {aiPredictedReason ||
+                  "AI belum menampilkan prediksi khusus. Kamu bisa menuliskan alasanmu sendiri di bawah."}
+              </p>
 
-            <p className="mt-3 text-sm font-bold text-slate-900">
-              Apakah analisa &quot;kenapa aku jawab itu&quot; sudah benar?{" "}
-              <span className="text-indigo-700">*</span>
-            </p>
+              <p className="mt-3 text-sm font-bold text-slate-900">
+                Apakah analisa &quot;kenapa aku jawab itu&quot; sudah benar?{" "}
+                <span className="text-indigo-700">*</span>
+              </p>
 
-            <div className="mt-2.5 flex flex-wrap gap-2.5">
-              <button
-                type="button"
-                onClick={() => setReasonDecision("accurate")}
-                className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
-                  reasonDecision === "accurate"
-                    ? "border-teal-600 bg-teal-600 text-white shadow-xs"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                ✅ Ya, tepat
-              </button>
-              <button
-                type="button"
-                onClick={() => setReasonDecision("custom")}
-                className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
-                  reasonDecision === "custom"
-                    ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                ✏️ Bukan itu alasanku
-              </button>
-            </div>
-
-            {reasonDecision === "custom" && (
-              <div className="mt-3">
-                <label
-                  htmlFor="error-actual-reason"
-                  className="mb-1.5 block text-sm font-medium text-indigo-950"
+              <div className="mt-2.5 flex flex-wrap gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setReasonDecision("accurate")}
+                  className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
+                    reasonDecision === "accurate"
+                      ? "border-teal-600 bg-teal-600 text-white shadow-xs"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
                 >
-                  Ceritakan alasan aslinya versimu:
-                </label>
-                <textarea
-                  id="error-actual-reason"
-                  rows={2}
-                  value={userActualReason}
-                  onChange={(e) => setUserActualReason(e.target.value)}
-                  placeholder="Contoh: Tadi aku kurang teliti lihat kata 'yesterday' di akhir kalimat, jadi kukira Present Tense."
-                  className="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
-                />
+                  Ya, tepat
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReasonDecision("custom")}
+                  className={`rounded-xl border px-4 py-2 text-sm font-semibold transition-all ${
+                    reasonDecision === "custom"
+                      ? "border-indigo-600 bg-indigo-600 text-white shadow-xs"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  Bukan itu
+                </button>
               </div>
-            )}
-          </div>
 
+              {reasonDecision === "custom" && (
+                <div className="mt-3">
+                  <label
+                    htmlFor="error-actual-reason"
+                    className="mb-1.5 block text-sm font-medium text-indigo-950"
+                  >
+                    Ceritakan alasan aslinya versimu:
+                  </label>
+                  <textarea
+                    id="error-actual-reason"
+                    rows={2}
+                    value={userActualReason}
+                    onChange={(e) => setUserActualReason(e.target.value)}
+                    placeholder="Contoh: Tadi aku kurang teliti lihat kata 'yesterday' di akhir kalimat, jadi kukira Present Tense."
+                    className="w-full rounded-xl border border-indigo-200 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
           {/* 3. Catatan Pelajaran & Multi-Kalimat Ulang (No-Spoiler) */}
           <div className="space-y-4">
             <div>
@@ -894,7 +978,7 @@ export default function ErrorAnalyzeForm({
                 htmlFor="error-personal-takeaway"
                 className="mb-1.5 block text-sm font-semibold text-slate-800"
               >
-                📝 Hal yang Kupelajari (Takeaway)
+                Catatan saya
               </label>
               <textarea
                 id="error-personal-takeaway"
@@ -915,7 +999,8 @@ export default function ErrorAnalyzeForm({
                     <span>🎯 Misi Latihan Kalimat</span>
                   </div>
                   <span className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1 text-xs font-bold text-indigo-700">
-                    Pola Inti: {targetPattern.trim() || category || "Pola Kalimat"}
+                    Pola Inti:{" "}
+                    {targetPattern.trim() || category || "Pola Kalimat"}
                   </span>
                 </div>
 
@@ -950,8 +1035,7 @@ export default function ErrorAnalyzeForm({
                 htmlFor="error-practice-sentence"
                 className="block text-sm font-semibold text-slate-900"
               >
-                🚀 Bikin Kalimat Ulang (Opsional, Bisa Berkali-kali — Mode
-                No-Spoiler)
+                Latihan kalimat <span className="font-normal text-slate-400">(opsional)</span>
               </label>
 
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -959,7 +1043,8 @@ export default function ErrorAnalyzeForm({
                   id="error-practice-sentence"
                   type="text"
                   value={draftSentence}
-                  onChange={(e) => setDraftSentence(e.target.value)}
+                  disabled={checkingSentence || saving}
+                  onChange={(e) => { setDraftSentence(e.target.value); setSentenceHint(null); }}
                   placeholder="Tulis 1 kalimat baru menerapkan pola yang baru dipelajari..."
                   className="w-full flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
                 />
@@ -975,7 +1060,7 @@ export default function ErrorAnalyzeForm({
                     <Bot className="h-4 w-4" />
                   )}
                   <span>
-                    {checkingSentence ? "Mengecek..." : "🤖 Cek Kalimat"}
+                    {checkingSentence ? "Memeriksa..." : "Cek kalimat"}
                   </span>
                 </button>
               </div>
@@ -1001,7 +1086,7 @@ export default function ErrorAnalyzeForm({
               {sentenceHint && !sentenceHint.is_correct && (
                 <div className="rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-sm text-amber-950">
                   <p className="font-bold text-amber-900">
-                    💡 Petunjuk Perbaikan (Edit langsung di kotak atas):
+                    Petunjuk
                   </p>
                   <p className="mt-1 leading-relaxed">{sentenceHint.hint_id}</p>
                 </div>
@@ -1023,7 +1108,7 @@ export default function ErrorAnalyzeForm({
                     >
                       <div className="flex items-start gap-2">
                         <span className="mt-0.5 rounded-md bg-teal-100 px-1.5 py-0.5 text-xs font-bold text-teal-800">
-                          #{idx + 1} ✅
+                          {idx + 1}
                         </span>
                         <span>{s}</span>
                       </div>
@@ -1031,7 +1116,7 @@ export default function ErrorAnalyzeForm({
                         type="button"
                         onClick={() =>
                           setPassedSentences((prev) =>
-                            prev.filter((_, i) => i !== idx)
+                            prev.filter((_, i) => i !== idx),
                           )
                         }
                         aria-label={`Hapus kalimat #${idx + 1}`}
@@ -1063,7 +1148,7 @@ export default function ErrorAnalyzeForm({
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || checkingSentence}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-teal-700 disabled:opacity-60"
             >
               {saving ? (
@@ -1072,9 +1157,7 @@ export default function ErrorAnalyzeForm({
                 <Save className="h-4.5 w-4.5" />
               )}
               <span>
-                {saving
-                  ? "Menyimpan..."
-                  : "💾 Simpan ke Catatan Refleksi"}
+                {saving ? "Menyimpan..." : "💾 Simpan ke Catatan Refleksi"}
               </span>
             </button>
           </div>

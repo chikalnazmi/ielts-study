@@ -303,7 +303,7 @@ export default function GrammarNoteArchiveCard({
                 className="flex items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-3.5 py-2.5 text-[15px] text-slate-900"
               >
                 <span className="mt-0.5 shrink-0 rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                  #{idx + 1} ✅
+                  {idx + 1}
                 </span>
                 <span className="leading-relaxed">{s.sentence}</span>
               </li>
@@ -319,7 +319,7 @@ export default function GrammarNoteArchiveCard({
             htmlFor={`add-sentence-${note.id}`}
             className="block text-xs font-semibold uppercase tracking-wide text-slate-600"
           >
-            Latihan Kalimat Tambahan (Aturan No-Spoiler)
+            Latihan kalimat
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <input
@@ -348,7 +348,7 @@ export default function GrammarNoteArchiveCard({
           {hintFeedback && !hintFeedback.is_correct && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
               <p className="font-bold text-amber-900">
-                💡 Clue Perbaikan (Edit langsung di kotak atas):
+                Petunjuk
               </p>
               <p className="mt-1 leading-relaxed">{hintFeedback.hint_id}</p>
             </div>

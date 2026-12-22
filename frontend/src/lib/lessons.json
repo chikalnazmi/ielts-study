@@ -1,0 +1,1682 @@
+[
+  {
+    "title": "Kata, frasa & klausa",
+    "extra": "Baca ulang tanpa keterangan tambahan. Bagian inti mana yang tersisa?",
+    "questions": [
+      {
+        "prompt": "Manakah kelompok kata berikut yang merupakan Clause lengkap (memiliki Subject + Verb)?",
+        "options": [
+          "in the quiet reading room",
+          "several useful grammar books",
+          "the students discuss the text",
+          "during the afternoon class"
+        ],
+        "key": "the students discuss the text",
+        "why": "'the students' adalah Subject dan 'discuss' adalah Verb utama. Pilihan A & D hanya berupa Prepositional Phrase ('in...', 'during...'), sedangkan pilihan B hanya Noun Phrase tanpa Verb.",
+        "hint": "Cari pelaku dan tindakan dalam setiap kelompok kata."
+      },
+      {
+        "prompt": "Pada kalimat 'Online articles often explain complex ideas simply', kata 'complex' berperan sebagai apa?",
+        "options": [
+          "Noun",
+          "Verb",
+          "Adjective",
+          "Preposition"
+        ],
+        "key": "Adjective",
+        "why": "'complex' berdiri tepat sebelum Noun 'ideas' untuk menerangkan sifat kata benda tersebut, sehingga berperan sebagai Adjective (bukan Noun, Verb, maupun Preposition).",
+        "hint": "Kata mana yang diterangkan oleh kata yang ditanyakan?"
+      },
+      {
+        "prompt": "Pilih kalimat berita yang lengkap dan berdiri sendiri (bukan fragment):",
+        "options": [
+          "The new policy for international students.",
+          "Because the graph shows a steady rise.",
+          "Public transport reduces traffic congestion.",
+          "Every morning in the central park."
+        ],
+        "key": "Public transport reduces traffic congestion.",
+        "why": "Kalimat ini memiliki Subject ('Public transport'), Verb ('reduces'), dan Object ('traffic congestion'). Pilihan A & D tidak punya Verb, sedangkan pilihan B punya Subject + Verb tetapi diawali 'Because' sehingga menjadi anak kalimat (dependent clause) yang menggantung tanpa induk kalimat.",
+        "hint": "Apakah kalimatnya masih menggantung saat dibaca sendiri?"
+      },
+      {
+        "prompt": "Kelas kata “early” dalam kalimat ini?\nThe early train arrived.",
+        "options": [
+          "Adjective",
+          "Noun",
+          "Verb",
+          "Adverb"
+        ],
+        "key": "Adjective",
+        "why": "Kata tersebut menerangkan benda sesudahnya.",
+        "hint": "Kata yang disorot menerangkan benda atau tindakan?"
+      },
+      {
+        "prompt": "Apa fungsi “slowly” di sini?\nShe reads slowly.",
+        "options": [
+          "Adjective",
+          "Noun",
+          "Pronoun",
+          "Adverb"
+        ],
+        "key": "Adverb",
+        "why": "Kata itu menjelaskan bagaimana tindakan dilakukan.",
+        "hint": "Tanyakan bagaimana tindakan itu dilakukan."
+      },
+      {
+        "prompt": "Pilih predikat utama.\nThe children in my class sing every day.",
+        "options": [
+          "in",
+          "The",
+          "sing",
+          "every"
+        ],
+        "key": "sing",
+        "why": "Kata kerja utama menunjukkan tindakan subjek.",
+        "hint": "Abaikan dulu keterangan tempat. Apa yang dilakukan subjek?"
+      },
+      {
+        "prompt": "Apa jenis kelompok kata berikut?\nunder the old bridge",
+        "options": [
+          "Independent clause",
+          "Prepositional phrase",
+          "Verb phrase",
+          "Complete sentence"
+        ],
+        "key": "Prepositional phrase",
+        "why": "Kelompok ini diawali preposisi dan tidak memiliki predikat.",
+        "hint": "Periksa kata pertama dan ada tidaknya predikat."
+      },
+      {
+        "prompt": "Pilih subjek lengkap.\nMy older brother works late.",
+        "options": [
+          "My older brother",
+          "late",
+          "works late",
+          "brother"
+        ],
+        "key": "My older brother",
+        "why": "Sertakan kata penentu dan kata sifat yang menerangkan inti subjek.",
+        "hint": "Siapa pelakunya? Perhatikan juga kata yang menjelaskan pelaku."
+      },
+      {
+        "prompt": "Kelas kata “study” dalam kalimat berikut?\nThey study English.",
+        "options": [
+          "Noun",
+          "Adjective",
+          "Preposition",
+          "Verb"
+        ],
+        "key": "Verb",
+        "why": "Sesudah subjek, kata ini menyatakan tindakan utama.",
+        "hint": "Apa yang dilakukan subjek dalam kalimat ini?"
+      },
+      {
+        "prompt": "Kata mana yang menghubungkan dua klausa?\nI stayed home because it rained.",
+        "options": [
+          "home",
+          "stayed",
+          "because",
+          "it"
+        ],
+        "key": "because",
+        "why": "Penghubung ini menyatakan hubungan sebab dan akibat.",
+        "hint": "Cari batas antara dua bagian yang masing-masing punya subjek dan predikat."
+      },
+      {
+        "prompt": "Kelas kata “short” dalam kalimat ini?\nWe took a short break.",
+        "options": [
+          "Noun",
+          "Adjective",
+          "Verb",
+          "Adverb"
+        ],
+        "key": "Adjective",
+        "why": "Kata tersebut menerangkan benda sesudahnya.",
+        "hint": "Kata yang disorot menerangkan benda atau tindakan?"
+      },
+      {
+        "prompt": "Apa fungsi “politely” di sini?\nHe answered politely.",
+        "options": [
+          "Adverb",
+          "Adjective",
+          "Noun",
+          "Pronoun"
+        ],
+        "key": "Adverb",
+        "why": "Kata itu menjelaskan bagaimana tindakan dilakukan.",
+        "hint": "Tanyakan bagaimana tindakan itu dilakukan."
+      },
+      {
+        "prompt": "Pilih predikat utama.\nThe birds in the garden eat every morning.",
+        "options": [
+          "in",
+          "The",
+          "every",
+          "eat"
+        ],
+        "key": "eat",
+        "why": "Kata kerja utama menunjukkan tindakan subjek.",
+        "hint": "Abaikan dulu keterangan tempat. Apa yang dilakukan subjek?"
+      },
+      {
+        "prompt": "Apa jenis kelompok kata berikut?\nnear the new station",
+        "options": [
+          "Independent clause",
+          "Verb phrase",
+          "Prepositional phrase",
+          "Complete sentence"
+        ],
+        "key": "Prepositional phrase",
+        "why": "Kelompok ini diawali preposisi dan tidak memiliki predikat.",
+        "hint": "Periksa kata pertama dan ada tidaknya predikat."
+      },
+      {
+        "prompt": "Pilih subjek lengkap.\nThe small cat sleeps here.",
+        "options": [
+          "here",
+          "The small cat",
+          "sleeps here",
+          "cat"
+        ],
+        "key": "The small cat",
+        "why": "Sertakan kata penentu dan kata sifat yang menerangkan inti subjek.",
+        "hint": "Siapa pelakunya? Perhatikan juga kata yang menjelaskan pelaku."
+      },
+      {
+        "prompt": "Kelas kata “exercise” dalam kalimat berikut?\nWe exercise every day.",
+        "options": [
+          "Verb",
+          "Noun",
+          "Adjective",
+          "Preposition"
+        ],
+        "key": "Verb",
+        "why": "Sesudah subjek, kata ini menyatakan tindakan utama.",
+        "hint": "Apa yang dilakukan subjek dalam kalimat ini?"
+      },
+      {
+        "prompt": "Kata mana yang menghubungkan dua klausa?\nIt was late, so we left.",
+        "options": [
+          "late",
+          "we",
+          "left",
+          "so"
+        ],
+        "key": "so",
+        "why": "Penghubung ini menyatakan hubungan sebab dan akibat.",
+        "hint": "Cari batas antara dua bagian yang masing-masing punya subjek dan predikat."
+      }
+    ]
+  },
+  {
+    "title": "To be & there is / are",
+    "extra": "Coba ganti subjek dengan kata ganti yang setara.",
+    "questions": [
+      {
+        "prompt": "Lengkapi kalimat ini untuk tulisan standar: '_____ several useful charts in the annual report.'",
+        "options": [
+          "There is",
+          "There are",
+          "It has",
+          "There was"
+        ],
+        "key": "There are",
+        "why": "Subjek sebenarnya adalah 'several useful charts' (jamak/plural), jadi wajib memakai 'There are'. Pilihan 'There is' dan 'There was' hanya untuk subjek tunggal/uncountable, sedangkan 'It has' tidak tepat untuk menyatakan keberadaan umum.",
+        "hint": "Berapa banyak benda yang disebut setelah bagian kosong?"
+      },
+      {
+        "prompt": "Manakah kalimat nominal yang benar secara tata bahasa?",
+        "options": [
+          "The internet connection very fast today.",
+          "The internet connection is very fast today.",
+          "The internet connection does very fast today.",
+          "The internet connection are very fast today."
+        ],
+        "key": "The internet connection is very fast today.",
+        "why": "'The internet connection' adalah subjek tunggal dan 'very fast' adalah Adjective, sehingga membutuhkan 'is'. Pilihan A tidak punya verb, C salah memakai kata bantu 'does', dan D memakai 'are' untuk subjek tunggal.",
+        "hint": "Cek apakah predikatnya menyatakan keadaan atau tindakan."
+      },
+      {
+        "prompt": "Pilih kalimat yang bebas dari kesalahan 'double verb' (to be + V1):",
+        "options": [
+          "Most workers are commute by train.",
+          "Most workers is commute by train.",
+          "Most workers commute by train.",
+          "Most workers be commute by train."
+        ],
+        "key": "Most workers commute by train.",
+        "why": "'commute' sudah berupa kata kerja aksi (verbal sentence), jadi tidak boleh ditambah 'are/is/be' langsung di depan V1.",
+        "hint": "Coba hitung kata kerja yang menjalankan fungsi yang sama."
+      },
+      {
+        "prompt": "I ___ tired today.",
+        "options": [
+          "is",
+          "am",
+          "are",
+          "be"
+        ],
+        "key": "am",
+        "why": "Subjek I berpasangan dengan am dalam present tense.",
+        "hint": "Cek siapa yang sedang menyatakan keadaannya."
+      },
+      {
+        "prompt": "There ___ two chairs here.",
+        "options": [
+          "are",
+          "is",
+          "am",
+          "be"
+        ],
+        "key": "are",
+        "why": "Benda setelah there berbentuk jamak.",
+        "hint": "Periksa jumlah benda setelah bagian kosong."
+      },
+      {
+        "prompt": "There ___ a book on my desk.",
+        "options": [
+          "are",
+          "am",
+          "be",
+          "is"
+        ],
+        "key": "is",
+        "why": "Kata benda yang diperkenalkan hanya satu.",
+        "hint": "Cari kata benda inti setelah bagian kosong."
+      },
+      {
+        "prompt": "My parents ___ busy.",
+        "options": [
+          "is",
+          "am",
+          "are",
+          "being"
+        ],
+        "key": "are",
+        "why": "Subjek jamak memerlukan are sebelum sifat.",
+        "hint": "Berapa orang yang dimaksud oleh subjek?"
+      },
+      {
+        "prompt": "The price of these books ___ high.",
+        "options": [
+          "are",
+          "is",
+          "am",
+          "be"
+        ],
+        "key": "is",
+        "why": "Lihat inti subjek tunggal sebelum of.",
+        "hint": "Abaikan bagian yang diawali oleh of. Apa inti subjeknya?"
+      },
+      {
+        "prompt": "___ you ready?",
+        "options": [
+          "Are",
+          "Is",
+          "Am",
+          "Be"
+        ],
+        "key": "Are",
+        "why": "Dalam pertanyaan nominal, are mendahului you.",
+        "hint": "Temukan subjek pertanyaannya lebih dulu."
+      },
+      {
+        "prompt": "My sister ___ not here.",
+        "options": [
+          "do",
+          "does",
+          "are",
+          "is"
+        ],
+        "key": "is",
+        "why": "Subjek tunggal membutuhkan is untuk kalimat nominal negatif.",
+        "hint": "Tentukan orang dan jumlah subjek sebelum melihat kata negatif."
+      },
+      {
+        "prompt": "I ___ a student.",
+        "options": [
+          "is",
+          "are",
+          "am",
+          "be"
+        ],
+        "key": "am",
+        "why": "Subjek I berpasangan dengan am dalam present tense.",
+        "hint": "Cek siapa yang sedang menyatakan keadaannya."
+      },
+      {
+        "prompt": "There ___ several cars outside.",
+        "options": [
+          "is",
+          "are",
+          "am",
+          "be"
+        ],
+        "key": "are",
+        "why": "Benda setelah there berbentuk jamak.",
+        "hint": "Periksa jumlah benda setelah bagian kosong."
+      },
+      {
+        "prompt": "There ___ one ticket left.",
+        "options": [
+          "is",
+          "are",
+          "am",
+          "be"
+        ],
+        "key": "is",
+        "why": "Kata benda yang diperkenalkan hanya satu.",
+        "hint": "Cari kata benda inti setelah bagian kosong."
+      },
+      {
+        "prompt": "The children ___ excited.",
+        "options": [
+          "is",
+          "am",
+          "being",
+          "are"
+        ],
+        "key": "are",
+        "why": "Subjek jamak memerlukan are sebelum sifat.",
+        "hint": "Berapa orang yang dimaksud oleh subjek?"
+      },
+      {
+        "prompt": "The roof of that house ___ red.",
+        "options": [
+          "are",
+          "am",
+          "is",
+          "be"
+        ],
+        "key": "is",
+        "why": "Lihat inti subjek tunggal sebelum of.",
+        "hint": "Abaikan bagian yang diawali oleh of. Apa inti subjeknya?"
+      },
+      {
+        "prompt": "___ you a teacher?",
+        "options": [
+          "Is",
+          "Are",
+          "Am",
+          "Be"
+        ],
+        "key": "Are",
+        "why": "Dalam pertanyaan nominal, are mendahului you.",
+        "hint": "Temukan subjek pertanyaannya lebih dulu."
+      },
+      {
+        "prompt": "Our teacher ___ not late.",
+        "options": [
+          "is",
+          "do",
+          "does",
+          "are"
+        ],
+        "key": "is",
+        "why": "Subjek tunggal membutuhkan is untuk kalimat nominal negatif.",
+        "hint": "Tentukan orang dan jumlah subjek sebelum melihat kata negatif."
+      }
+    ]
+  },
+  {
+    "title": "Nouns & pronouns",
+    "extra": "Cek tiga hal sekaligus — jumlah, posisi, dan kepemilikan.",
+    "questions": [
+      {
+        "prompt": "Pilih kalimat yang penggunaan kata bendanya paling tepat:",
+        "options": [
+          "She gave me some useful advices.",
+          "She gave me a useful advice.",
+          "She gave me some useful advice.",
+          "She gave me many useful advice."
+        ],
+        "key": "She gave me some useful advice.",
+        "why": "'advice' adalah uncountable noun: tidak memakai akhiran '-s' ('advices' salah), tidak memakai 'a/an' ('a advice' salah), dan tidak memakai 'many' ('many advice' salah), melainkan 'some' atau 'a piece of'.",
+        "hint": "Apakah bendanya bisa dihitung satu per satu?"
+      },
+      {
+        "prompt": "Lengkapi kalimat berikut: 'The students finished the notes and shared _____ with the class.'",
+        "options": [
+          "they",
+          "their",
+          "them",
+          "theirs"
+        ],
+        "key": "them",
+        "why": "Posisi setelah Verb 'shared' adalah objek dan kata yang dirujuk adalah 'the notes' (jamak), maka kita memakai Object Pronoun 'them'. Pilihan 'they' adalah subjek, 'their' harus diikuti Noun, sedangkan 'theirs' berarti 'milik mereka' (tidak cocok dengan arti kalimat).",
+        "hint": "Apa yang dibagikan? Periksa jumlahnya dan posisinya dalam kalimat."
+      },
+      {
+        "prompt": "Manakah bentuk jamak tidak beraturan (irregular plural) yang benar?",
+        "options": [
+          "three childs",
+          "two womans",
+          "five people",
+          "four tooths"
+        ],
+        "key": "five people",
+        "why": "Bentuk jamak tidak beraturan yang benar adalah 'children' (bukan childs), 'women' (bukan womans), 'people', dan 'teeth' (bukan tooths).",
+        "hint": "Ingat kembali kata benda yang berubah bentuk saat jumlahnya bertambah."
+      },
+      {
+        "prompt": "Two ___ are playing.",
+        "options": [
+          "child",
+          "childs",
+          "children",
+          "childrens"
+        ],
+        "key": "children",
+        "why": "Bentuk jamak child adalah children.",
+        "hint": "Perhatikan angka di depan bagian kosong."
+      },
+      {
+        "prompt": "I need some ___ about travel.",
+        "options": [
+          "informations",
+          "information",
+          "an information",
+          "pieces of informations"
+        ],
+        "key": "information",
+        "why": "Information tidak bisa dihitung satu per satu.",
+        "hint": "Apakah kamu bisa menghitung hal ini satu per satu tanpa satuan?"
+      },
+      {
+        "prompt": "Please call ___ after class.",
+        "options": [
+          "me",
+          "I",
+          "my",
+          "mine"
+        ],
+        "key": "me",
+        "why": "Setelah kata kerja transitif gunakan bentuk objek.",
+        "hint": "Siapa yang menerima tindakan?"
+      },
+      {
+        "prompt": "These are ___ shoes.",
+        "options": [
+          "I",
+          "me",
+          "mine",
+          "my"
+        ],
+        "key": "my",
+        "why": "Sebelum kata benda gunakan penentu kepemilikan.",
+        "hint": "Apakah ada benda yang disebut tepat setelah bagian kosong?"
+      },
+      {
+        "prompt": "This coat is ___.",
+        "options": [
+          "me",
+          "my",
+          "mine",
+          "I"
+        ],
+        "key": "mine",
+        "why": "Mine sudah menyatakan kepemilikan tanpa mengulang benda.",
+        "hint": "Apakah kata kepemilikan itu harus berdiri sendiri?"
+      },
+      {
+        "prompt": "Two ___ work at the clinic.",
+        "options": [
+          "woman",
+          "women",
+          "womans",
+          "womens"
+        ],
+        "key": "women",
+        "why": "Woman berubah menjadi women dalam bentuk jamak.",
+        "hint": "Periksa jumlah orang dan perubahan bentuk kata bendanya."
+      },
+      {
+        "prompt": "My friends are here. I invited ___ to dinner.",
+        "options": [
+          "them",
+          "they",
+          "their",
+          "theirs"
+        ],
+        "key": "them",
+        "why": "Untuk objek jamak gunakan them.",
+        "hint": "Cari siapa yang diundang dan perannya dalam kalimat kedua."
+      },
+      {
+        "prompt": "Three ___ are waiting.",
+        "options": [
+          "child",
+          "childs",
+          "childrens",
+          "children"
+        ],
+        "key": "children",
+        "why": "Bentuk jamak child adalah children.",
+        "hint": "Perhatikan angka di depan bagian kosong."
+      },
+      {
+        "prompt": "We found useful ___ about housing.",
+        "options": [
+          "informations",
+          "an information",
+          "information",
+          "pieces of informations"
+        ],
+        "key": "information",
+        "why": "Information tidak bisa dihitung satu per satu.",
+        "hint": "Apakah kamu bisa menghitung hal ini satu per satu tanpa satuan?"
+      },
+      {
+        "prompt": "Can you help ___ with this?",
+        "options": [
+          "I",
+          "me",
+          "my",
+          "mine"
+        ],
+        "key": "me",
+        "why": "Setelah kata kerja transitif gunakan bentuk objek.",
+        "hint": "Siapa yang menerima tindakan?"
+      },
+      {
+        "prompt": "This is ___ desk.",
+        "options": [
+          "my",
+          "I",
+          "me",
+          "mine"
+        ],
+        "key": "my",
+        "why": "Sebelum kata benda gunakan penentu kepemilikan.",
+        "hint": "Apakah ada benda yang disebut tepat setelah bagian kosong?"
+      },
+      {
+        "prompt": "That seat is ___.",
+        "options": [
+          "me",
+          "my",
+          "I",
+          "mine"
+        ],
+        "key": "mine",
+        "why": "Mine sudah menyatakan kepemilikan tanpa mengulang benda.",
+        "hint": "Apakah kata kepemilikan itu harus berdiri sendiri?"
+      },
+      {
+        "prompt": "Five ___ visited the museum.",
+        "options": [
+          "woman",
+          "womans",
+          "women",
+          "womens"
+        ],
+        "key": "women",
+        "why": "Woman berubah menjadi women dalam bentuk jamak.",
+        "hint": "Periksa jumlah orang dan perubahan bentuk kata bendanya."
+      },
+      {
+        "prompt": "The keys are missing. I left ___ at home.",
+        "options": [
+          "they",
+          "them",
+          "their",
+          "theirs"
+        ],
+        "key": "them",
+        "why": "Untuk objek jamak gunakan them.",
+        "hint": "Cari siapa yang diundang dan perannya dalam kalimat kedua."
+      }
+    ]
+  },
+  {
+    "title": "Articles & demonstratives",
+    "extra": "Bandingkan bunyi awal, jumlah benda, dan konteks penyebutannya.",
+    "questions": [
+      {
+        "prompt": "Pilih pasangan article yang benar: 'He waited for _____ hour near _____ European museum.'",
+        "options": [
+          "a / an",
+          "an / a",
+          "an / an",
+          "a / a"
+        ],
+        "key": "an / a",
+        "why": "'hour' berbunyi vokal (/aʊə/) sehingga wajib memakai 'an'; 'European' berbunyi konsonan /j/ ('yoor...') sehingga memakai 'a'. Pilihan lain salah memilih bunyi awalnya.",
+        "hint": "Ucapkan kedua kata benda itu. Dengarkan bunyi awal masing-masing."
+      },
+      {
+        "prompt": "Untuk kalimat pembuka esai yang membahas pendidikan secara umum (bukan sistem di negara tertentu), manakah kalimat yang paling tepat?",
+        "options": [
+          "The education is essential for economic growth.",
+          "An education is essential for an economic growth.",
+          "Education is essential for economic growth.",
+          "These education is essential for economic growth."
+        ],
+        "key": "Education is essential for economic growth.",
+        "why": "Untuk konsep umum (uncountable abstract noun), gunakan Zero Article tanpa 'the'. Pilihan A tidak sesuai konteks pernyataan umum, pilihan B salah memakai 'an' sebelum uncountable 'economic growth', dan pilihan D salah memasangkan plural 'These' dengan singular 'education'.",
+        "hint": "Apakah pembaca sudah tahu objek spesifik yang dimaksud?"
+      },
+      {
+        "prompt": "Lengkapi kalimat berikut: 'Please compare _____ two graphs on page 10.'",
+        "options": [
+          "this",
+          "that",
+          "these",
+          "a"
+        ],
+        "key": "these",
+        "why": "'two graphs' berbentuk jamak (plural), sehingga harus memakai demonstrative jamak 'these'. Pilihan 'this', 'that', dan 'a' hanya untuk benda tunggal.",
+        "hint": "Apakah nomor halaman membuat acuannya spesifik?"
+      },
+      {
+        "prompt": "She bought ___ umbrella.",
+        "options": [
+          "a",
+          "these",
+          "those",
+          "an"
+        ],
+        "key": "an",
+        "why": "Bunyi awal vokal memerlukan an.",
+        "hint": "Dengarkan bunyi pertama kata setelah bagian kosong."
+      },
+      {
+        "prompt": "He studies at ___ university.",
+        "options": [
+          "an",
+          "these",
+          "a",
+          "those"
+        ],
+        "key": "a",
+        "why": "Bunyi awalnya /j/ seperti pada yes, sehingga memakai a.",
+        "hint": "Ucapkan kata itu perlahan. Apakah bunyi awalnya sesuai dengan hurufnya?"
+      },
+      {
+        "prompt": "It took ___ hour.",
+        "options": [
+          "a",
+          "an",
+          "those",
+          "these"
+        ],
+        "key": "an",
+        "why": "Huruf h tidak dibunyikan, jadi kata dimulai dengan bunyi vokal.",
+        "hint": "Huruf pertama mana yang benar-benar terdengar?"
+      },
+      {
+        "prompt": "I found a coin. ___ coin was old.",
+        "options": [
+          "The",
+          "An",
+          "These",
+          "Those"
+        ],
+        "key": "The",
+        "why": "Benda sudah disebut dan dapat dikenali pembaca.",
+        "hint": "Ini penyebutan pertama atau berikutnya?"
+      },
+      {
+        "prompt": "Pilih demonstrative untuk benda dekat.\n___ books here are mine.",
+        "options": [
+          "This",
+          "That",
+          "Those",
+          "These"
+        ],
+        "key": "These",
+        "why": "These menunjuk benda jamak di dekat pembicara.",
+        "hint": "Periksa jarak dan jumlah benda sekaligus."
+      },
+      {
+        "prompt": "Pilih demonstrative untuk benda jauh.\n___ tree over there is tall.",
+        "options": [
+          "Those",
+          "This",
+          "That",
+          "These"
+        ],
+        "key": "That",
+        "why": "That menunjuk satu benda yang jauh.",
+        "hint": "Apa petunjuk jaraknya? Lalu periksa jumlah benda."
+      },
+      {
+        "prompt": "He is ___ pilot.",
+        "options": [
+          "an",
+          "a",
+          "these",
+          "those"
+        ],
+        "key": "a",
+        "why": "Nama pekerjaan tunggal dengan bunyi awal konsonan memakai a.",
+        "hint": "Perhatikan jumlah orang dan bunyi awal nama profesinya."
+      },
+      {
+        "prompt": "I saw ___ elephant.",
+        "options": [
+          "an",
+          "a",
+          "these",
+          "those"
+        ],
+        "key": "an",
+        "why": "Bunyi awal vokal memerlukan an.",
+        "hint": "Dengarkan bunyi pertama kata setelah bagian kosong."
+      },
+      {
+        "prompt": "She wears ___ uniform.",
+        "options": [
+          "an",
+          "these",
+          "those",
+          "a"
+        ],
+        "key": "a",
+        "why": "Bunyi awalnya /j/ seperti pada yes, sehingga memakai a.",
+        "hint": "Ucapkan kata itu perlahan. Apakah bunyi awalnya sesuai dengan hurufnya?"
+      },
+      {
+        "prompt": "She gave ___ honest answer.",
+        "options": [
+          "a",
+          "those",
+          "an",
+          "these"
+        ],
+        "key": "an",
+        "why": "Huruf h tidak dibunyikan, jadi kata dimulai dengan bunyi vokal.",
+        "hint": "Huruf pertama mana yang benar-benar terdengar?"
+      },
+      {
+        "prompt": "We saw a dog. ___ dog was friendly.",
+        "options": [
+          "An",
+          "The",
+          "These",
+          "Those"
+        ],
+        "key": "The",
+        "why": "Benda sudah disebut dan dapat dikenali pembaca.",
+        "hint": "Ini penyebutan pertama atau berikutnya?"
+      },
+      {
+        "prompt": "Pilih demonstrative untuk benda dekat.\n___ keys in my hands are new.",
+        "options": [
+          "These",
+          "This",
+          "That",
+          "Those"
+        ],
+        "key": "These",
+        "why": "These menunjuk benda jamak di dekat pembicara.",
+        "hint": "Periksa jarak dan jumlah benda sekaligus."
+      },
+      {
+        "prompt": "Pilih demonstrative untuk benda jauh.\n___ boat in the distance is small.",
+        "options": [
+          "Those",
+          "This",
+          "These",
+          "That"
+        ],
+        "key": "That",
+        "why": "That menunjuk satu benda yang jauh.",
+        "hint": "Apa petunjuk jaraknya? Lalu periksa jumlah benda."
+      },
+      {
+        "prompt": "She is ___ doctor.",
+        "options": [
+          "an",
+          "these",
+          "a",
+          "those"
+        ],
+        "key": "a",
+        "why": "Nama pekerjaan tunggal dengan bunyi awal konsonan memakai a.",
+        "hint": "Perhatikan jumlah orang dan bunyi awal nama profesinya."
+      }
+    ]
+  },
+  {
+    "title": "Quantifiers",
+    "extra": "Coba bedakan benda yang dihitung dan bahan yang diukur.",
+    "questions": [
+      {
+        "prompt": "Lengkapi kalimat berikut untuk menyatakan 'tidak banyak gula tersisa': 'There isn't _____ sugar left in the jar.'",
+        "options": [
+          "many",
+          "much",
+          "a",
+          "lot of"
+        ],
+        "key": "much",
+        "why": "Kalimat berbentuk negatif dan 'sugar' adalah uncountable noun, sehingga tepat memakai 'much'. Pilihan 'many' hanya untuk benda jamak, 'a' tidak boleh langsung di depan uncountable noun, dan 'lot of' salah karena kehilangan kata 'a' ('a lot of').",
+        "hint": "Bagaimana biasanya kamu mengukur bahan itu?"
+      },
+      {
+        "prompt": "Lengkapi kalimat negatif netral berikut (bermakna tidak ada grafik sama sekali): 'The report does not include _____ charts.'",
+        "options": [
+          "any",
+          "much",
+          "a",
+          "lot of"
+        ],
+        "key": "any",
+        "why": "Dalam kalimat negatif netral dengan kata benda jamak ('charts'), gunakan 'any'. Pilihan 'much' hanya untuk uncountable, 'a' tidak cocok dengan jamak 'charts', dan 'lot of' tidak lengkap tanpa 'a'.",
+        "hint": "Apa pengaruh bentuk negatif terhadap jumlah yang dimaksud?"
+      },
+      {
+        "prompt": "Lengkapi pertanyaan: 'How _____ people work in your office?'",
+        "options": [
+          "much",
+          "many",
+          "lot",
+          "some"
+        ],
+        "key": "many",
+        "why": "'people' adalah bentuk jamak yang bisa dihitung (countable), sehingga menanyakan jumlah memakai 'How many'. Pilihan 'much' untuk uncountable, sedangkan 'How lot' dan 'How some' grammatically incorrect.",
+        "hint": "Apakah yang ditanyakan bisa dihitung satu per satu?"
+      },
+      {
+        "prompt": "How ___ water do you need?",
+        "options": [
+          "much",
+          "many",
+          "few",
+          "a few"
+        ],
+        "key": "much",
+        "why": "Jumlah benda tak terhitung ditanyakan dengan how much.",
+        "hint": "Apakah perlu satuan untuk mengukurnya?"
+      },
+      {
+        "prompt": "How ___ students are there?",
+        "options": [
+          "much",
+          "little",
+          "a little",
+          "many"
+        ],
+        "key": "many",
+        "why": "Kata benda jamak yang dapat dihitung memakai how many.",
+        "hint": "Bagaimana kamu menghitung jumlah orang?"
+      },
+      {
+        "prompt": "Makna yang diminta adalah beberapa.\nI have ___ friends.",
+        "options": [
+          "a little",
+          "much",
+          "a few",
+          "little"
+        ],
+        "key": "a few",
+        "why": "A few menyatakan jumlah kecil yang positif untuk benda terhitung.",
+        "hint": "Periksa apakah bendanya dapat dihitung dan apakah maknanya positif."
+      },
+      {
+        "prompt": "Makna yang diminta adalah sedikit.\nPlease add ___ salt.",
+        "options": [
+          "a few",
+          "a little",
+          "many",
+          "few"
+        ],
+        "key": "a little",
+        "why": "A little dipakai untuk jumlah kecil benda tak terhitung.",
+        "hint": "Perhatikan cara mengukur bahan itu."
+      },
+      {
+        "prompt": "There is a lot ___ traffic.",
+        "options": [
+          "of",
+          "for",
+          "at",
+          "to"
+        ],
+        "key": "of",
+        "why": "A lot of adalah satu rangkaian sebelum kata benda.",
+        "hint": "Baca tiga kata di sekitar bagian kosong sebagai satu frasa."
+      },
+      {
+        "prompt": "Makna yang diminta adalah tidak ada sama sekali.\nWe do not have ___ tickets.",
+        "options": [
+          "much",
+          "a little",
+          "little",
+          "any"
+        ],
+        "key": "any",
+        "why": "Dalam negasi netral gunakan any untuk menyatakan tidak ada.",
+        "hint": "Perhatikan bentuk negatif dan makna jumlah yang diminta."
+      },
+      {
+        "prompt": "There are too ___ cars.",
+        "options": [
+          "much",
+          "little",
+          "many",
+          "a little"
+        ],
+        "key": "many",
+        "why": "Too many dipakai untuk jumlah berlebihan dari benda jamak.",
+        "hint": "Cari benda setelah bagian kosong. Bisakah jumlahnya dihitung?"
+      },
+      {
+        "prompt": "How ___ rice is left?",
+        "options": [
+          "many",
+          "much",
+          "few",
+          "a few"
+        ],
+        "key": "much",
+        "why": "Jumlah benda tak terhitung ditanyakan dengan how much.",
+        "hint": "Apakah perlu satuan untuk mengukurnya?"
+      },
+      {
+        "prompt": "How ___ pages did you read?",
+        "options": [
+          "many",
+          "much",
+          "little",
+          "a little"
+        ],
+        "key": "many",
+        "why": "Kata benda jamak yang dapat dihitung memakai how many.",
+        "hint": "Bagaimana kamu menghitung jumlah orang?"
+      },
+      {
+        "prompt": "Makna yang diminta adalah beberapa.\nWe bought ___ apples.",
+        "options": [
+          "a little",
+          "much",
+          "little",
+          "a few"
+        ],
+        "key": "a few",
+        "why": "A few menyatakan jumlah kecil yang positif untuk benda terhitung.",
+        "hint": "Periksa apakah bendanya dapat dihitung dan apakah maknanya positif."
+      },
+      {
+        "prompt": "Makna yang diminta adalah sedikit.\nWe still have ___ time.",
+        "options": [
+          "a few",
+          "many",
+          "a little",
+          "few"
+        ],
+        "key": "a little",
+        "why": "A little dipakai untuk jumlah kecil benda tak terhitung.",
+        "hint": "Perhatikan cara mengukur bahan itu."
+      },
+      {
+        "prompt": "They have a lot ___ books.",
+        "options": [
+          "for",
+          "of",
+          "at",
+          "to"
+        ],
+        "key": "of",
+        "why": "A lot of adalah satu rangkaian sebelum kata benda.",
+        "hint": "Baca tiga kata di sekitar bagian kosong sebagai satu frasa."
+      },
+      {
+        "prompt": "Makna yang diminta adalah tidak ada sama sekali.\nI did not receive ___ messages.",
+        "options": [
+          "any",
+          "much",
+          "a little",
+          "little"
+        ],
+        "key": "any",
+        "why": "Dalam negasi netral gunakan any untuk menyatakan tidak ada.",
+        "hint": "Perhatikan bentuk negatif dan makna jumlah yang diminta."
+      },
+      {
+        "prompt": "I made too ___ mistakes.",
+        "options": [
+          "much",
+          "little",
+          "a little",
+          "many"
+        ],
+        "key": "many",
+        "why": "Too many dipakai untuk jumlah berlebihan dari benda jamak.",
+        "hint": "Cari benda setelah bagian kosong. Bisakah jumlahnya dihitung?"
+      }
+    ]
+  },
+  {
+    "title": "Simple present",
+    "extra": "Baca perlahan. Apakah ada penanda subjek yang hilang atau muncul dua kali?",
+    "questions": [
+      {
+        "prompt": "Pilih kalimat Simple Present yang paling tepat:",
+        "options": [
+          "Does she studies every night?",
+          "She doesn't likes spicy food.",
+          "He usually reads two pages before bed.",
+          "They reads the newspaper every morning."
+        ],
+        "key": "He usually reads two pages before bed.",
+        "why": "Subjek 'He' memakai 'reads', dan adverb 'usually' berada tepat sebelum kata kerja biasa 'reads'. Pilihan A & B salah memberi '-s' setelah 'does/doesn't', sedangkan pilihan D salah memakai 'reads' untuk subjek jamak 'They'.",
+        "hint": "Cocokkan subjek dengan kata kerja di tiap pilihan. Perhatikan juga kata bantu."
+      },
+      {
+        "prompt": "Lengkapi kalimat ini: 'This library _____ on Sundays.'",
+        "options": [
+          "don't open",
+          "doesn't opens",
+          "doesn't open",
+          "not opens"
+        ],
+        "key": "doesn't open",
+        "why": "'This library' tunggal sehingga memakai 'doesn't', dan kata kerja utama setelah 'doesn't' kembali ke V1 dasar 'open'. Pilihan 'don't' untuk jamak, 'doesn't opens' salah karena ganda '-s', dan 'not opens' hilang kata bantu 'does'.",
+        "hint": "Perhatikan kata bantu dan kata kerja utama. Bagian mana yang sudah menandai subjek tunggal?"
+      },
+      {
+        "prompt": "Dalam kalimat netral (tanpa penekanan khusus), manakah penempatan adverb 'never' yang benar?",
+        "options": [
+          "He is late for never meetings.",
+          "He is never late for meetings.",
+          "He is late never for meetings.",
+          "Never he is late for meetings."
+        ],
+        "key": "He is never late for meetings.",
+        "why": "Pada kalimat netral dengan 'to be' ('is'), adverb of frequency diletakkan tepat setelah 'to be' ('is never'). Pilihan A menyisipkan 'never' di tengah frasa preposisi, C salah memisah 'late' dari 'is', dan D salah urutan subjek-verb setelah 'Never'.",
+        "hint": "Cari letak kata keterangan terhadap kata kerja utama."
+      },
+      {
+        "prompt": "She ___ to school every day.",
+        "options": [
+          "go",
+          "goes",
+          "going",
+          "to go"
+        ],
+        "key": "goes",
+        "why": "Subjek orang ketiga tunggal memakai goes.",
+        "hint": "Siapa yang melakukan kebiasaan itu?"
+      },
+      {
+        "prompt": "They ___ football every week.",
+        "options": [
+          "play",
+          "plays",
+          "playing",
+          "to play"
+        ],
+        "key": "play",
+        "why": "They dan we memakai bentuk dasar.",
+        "hint": "Periksa jumlah pelakunya sebelum memilih bentuk kata kerja."
+      },
+      {
+        "prompt": "___ he like tea?",
+        "options": [
+          "Do",
+          "Is",
+          "Are",
+          "Does"
+        ],
+        "key": "Does",
+        "why": "Pertanyaan dengan he atau she dan kata kerja biasa memakai does.",
+        "hint": "Perhatikan subjek setelah bagian kosong dalam pertanyaan."
+      },
+      {
+        "prompt": "He does not ___ coffee.",
+        "options": [
+          "likes",
+          "liking",
+          "like",
+          "to like"
+        ],
+        "key": "like",
+        "why": "Setelah does not, kata kerja kembali ke bentuk dasar.",
+        "hint": "Bagian mana yang sudah menandai orang dan jumlah subjek?"
+      },
+      {
+        "prompt": "My friend ___ English every evening.",
+        "options": [
+          "study",
+          "studies",
+          "studys",
+          "studying"
+        ],
+        "key": "studies",
+        "why": "Konsonan sebelum y membuat study berubah menjadi studies.",
+        "hint": "Perhatikan subjek dan huruf terakhir kata kerja sebelum berubah bentuk."
+      },
+      {
+        "prompt": "How often ___ you cook?",
+        "options": [
+          "do",
+          "does",
+          "is",
+          "are"
+        ],
+        "key": "do",
+        "why": "Pertanyaan dengan you atau they memakai do.",
+        "hint": "Cari subjek pertanyaannya setelah bagian kosong."
+      },
+      {
+        "prompt": "He usually ___ lunch at home.",
+        "options": [
+          "have",
+          "having",
+          "to have",
+          "has"
+        ],
+        "key": "has",
+        "why": "Bentuk have untuk he atau she adalah has.",
+        "hint": "Tentukan bentuk kata kerja untuk subjek ini. Apakah perubahannya beraturan?"
+      },
+      {
+        "prompt": "My father ___ to work on Mondays.",
+        "options": [
+          "go",
+          "going",
+          "goes",
+          "to go"
+        ],
+        "key": "goes",
+        "why": "Subjek orang ketiga tunggal memakai goes.",
+        "hint": "Siapa yang melakukan kebiasaan itu?"
+      },
+      {
+        "prompt": "We ___ tennis every Sunday.",
+        "options": [
+          "plays",
+          "play",
+          "playing",
+          "to play"
+        ],
+        "key": "play",
+        "why": "They dan we memakai bentuk dasar.",
+        "hint": "Periksa jumlah pelakunya sebelum memilih bentuk kata kerja."
+      },
+      {
+        "prompt": "___ she like music?",
+        "options": [
+          "Does",
+          "Do",
+          "Is",
+          "Are"
+        ],
+        "key": "Does",
+        "why": "Pertanyaan dengan he atau she dan kata kerja biasa memakai does.",
+        "hint": "Perhatikan subjek setelah bagian kosong dalam pertanyaan."
+      },
+      {
+        "prompt": "She does not ___ fish.",
+        "options": [
+          "likes",
+          "liking",
+          "to like",
+          "like"
+        ],
+        "key": "like",
+        "why": "Setelah does not, kata kerja kembali ke bentuk dasar.",
+        "hint": "Bagian mana yang sudah menandai orang dan jumlah subjek?"
+      },
+      {
+        "prompt": "She ___ maths every day.",
+        "options": [
+          "study",
+          "studys",
+          "studies",
+          "studying"
+        ],
+        "key": "studies",
+        "why": "Konsonan sebelum y membuat study berubah menjadi studies.",
+        "hint": "Perhatikan subjek dan huruf terakhir kata kerja sebelum berubah bentuk."
+      },
+      {
+        "prompt": "When ___ they travel?",
+        "options": [
+          "does",
+          "do",
+          "is",
+          "are"
+        ],
+        "key": "do",
+        "why": "Pertanyaan dengan you atau they memakai do.",
+        "hint": "Cari subjek pertanyaannya setelah bagian kosong."
+      },
+      {
+        "prompt": "My brother often ___ breakfast at school.",
+        "options": [
+          "has",
+          "have",
+          "having",
+          "to have"
+        ],
+        "key": "has",
+        "why": "Bentuk have untuk he atau she adalah has.",
+        "hint": "Tentukan bentuk kata kerja untuk subjek ini. Apakah perubahannya beraturan?"
+      }
+    ]
+  },
+  {
+    "title": "Present continuous & prepositions",
+    "extra": "Pisahkan informasi waktu dari aktivitasnya, lalu cek kembali pola kalimat.",
+    "questions": [
+      {
+        "prompt": "Lengkapi kalimat berikut: 'Please be quiet; I _____ to concentrate on this passage.'",
+        "options": [
+          "try",
+          "trying",
+          "am trying",
+          "am try"
+        ],
+        "key": "am trying",
+        "why": "Situasi sedang berlangsung saat berbicara ('Please be quiet'), sehingga membutuhkan Present Continuous lengkap: 'am trying'. Pilihan 'try' untuk kebiasaan, 'trying' hilang 'to be', dan 'am try' salah bentuk verb.",
+        "hint": "Apakah ini rutinitas atau sesuatu yang sedang terjadi saat bicara?"
+      },
+      {
+        "prompt": "Pilih urutan preposisi yang benar: 'The library opened _____ July 2021, and the meeting is _____ Friday _____ 10 a.m.'",
+        "options": [
+          "on / in / at",
+          "in / on / at",
+          "at / on / in",
+          "in / at / on"
+        ],
+        "key": "in / on / at",
+        "why": "Bulan/tahun memakai 'in' ('in July 2021'), hari memakai 'on' ('on Friday'), dan jam spesifik memakai 'at' ('at 10 a.m.'). Kombinasi lain tertukar aturan waktu dasar ini.",
+        "hint": "Kelompokkan ketiga penanda waktu dari yang paling luas hingga paling spesifik."
+      },
+      {
+        "prompt": "Manakah kalimat yang benar (memperhatikan state verb)?",
+        "options": [
+          "I am knowing the answer now.",
+          "She is owning two bicycles now.",
+          "He understands the grammar rule now.",
+          "They are preferring tea to coffee."
+        ],
+        "key": "He understands the grammar rule now.",
+        "why": "'understand', 'know', 'own', dan 'prefer' adalah state verbs (keadaan mental/kepemilikan) yang dalam konteks standar memakai Simple Present, bukan bentuk '-ing'.",
+        "hint": "Bedakan keadaan pikiran dengan tindakan yang sedang berlangsung."
+      },
+      {
+        "prompt": "The train leaves ___ 7 a.m..",
+        "options": [
+          "on",
+          "in",
+          "at",
+          "during"
+        ],
+        "key": "at",
+        "why": "Jam tertentu memakai at.",
+        "hint": "Seberapa spesifik waktu keberangkatannya?"
+      },
+      {
+        "prompt": "The meeting is ___ Monday.",
+        "options": [
+          "in",
+          "on",
+          "at",
+          "during"
+        ],
+        "key": "on",
+        "why": "Nama hari memakai on.",
+        "hint": "Apakah penandanya berupa jam, hari, atau bulan?"
+      },
+      {
+        "prompt": "She was born ___ July.",
+        "options": [
+          "in",
+          "at",
+          "on",
+          "to"
+        ],
+        "key": "in",
+        "why": "Bulan dan tahun tanpa tanggal tertentu memakai in.",
+        "hint": "Perhatikan cakupan waktunya. Apakah ada tanggal spesifik?"
+      },
+      {
+        "prompt": "Look! They ___ running.",
+        "options": [
+          "is",
+          "am",
+          "do",
+          "are"
+        ],
+        "key": "are",
+        "why": "Gunakan are bersama subjek jamak dan verb-ing.",
+        "hint": "Perhatikan subjek sebelum bagian kosong dan bentuk kata sesudahnya."
+      },
+      {
+        "prompt": "Right now she is ___ a report.",
+        "options": [
+          "write",
+          "writes",
+          "writing",
+          "writting"
+        ],
+        "key": "writing",
+        "why": "Write kehilangan e sebelum akhiran ing.",
+        "hint": "Apa petunjuk waktu di awal kalimat?"
+      },
+      {
+        "prompt": "I ___ studying English now.",
+        "options": [
+          "is",
+          "am",
+          "are",
+          "do"
+        ],
+        "key": "am",
+        "why": "I memakai am sebelum verb-ing.",
+        "hint": "Cocokkan subjek dengan kata bantu untuk aktivitas yang berlangsung."
+      },
+      {
+        "prompt": "What ___ he doing now?",
+        "options": [
+          "is",
+          "are",
+          "does",
+          "am"
+        ],
+        "key": "is",
+        "why": "Dalam pertanyaan progresif, is ditempatkan sebelum he atau she.",
+        "hint": "Perhatikan subjek yang muncul setelah bagian kosong."
+      },
+      {
+        "prompt": "Class starts ___ 9:30 a.m..",
+        "options": [
+          "on",
+          "in",
+          "during",
+          "at"
+        ],
+        "key": "at",
+        "why": "Jam tertentu memakai at.",
+        "hint": "Seberapa spesifik waktu keberangkatannya?"
+      },
+      {
+        "prompt": "We meet ___ Friday.",
+        "options": [
+          "in",
+          "at",
+          "on",
+          "during"
+        ],
+        "key": "on",
+        "why": "Nama hari memakai on.",
+        "hint": "Apakah penandanya berupa jam, hari, atau bulan?"
+      },
+      {
+        "prompt": "The course began ___ 2023.",
+        "options": [
+          "at",
+          "in",
+          "on",
+          "to"
+        ],
+        "key": "in",
+        "why": "Bulan dan tahun tanpa tanggal tertentu memakai in.",
+        "hint": "Perhatikan cakupan waktunya. Apakah ada tanggal spesifik?"
+      },
+      {
+        "prompt": "Listen! The children ___ singing.",
+        "options": [
+          "are",
+          "is",
+          "am",
+          "do"
+        ],
+        "key": "are",
+        "why": "Gunakan are bersama subjek jamak dan verb-ing.",
+        "hint": "Perhatikan subjek sebelum bagian kosong dan bentuk kata sesudahnya."
+      },
+      {
+        "prompt": "He is ___ a letter right now.",
+        "options": [
+          "write",
+          "writes",
+          "writting",
+          "writing"
+        ],
+        "key": "writing",
+        "why": "Write kehilangan e sebelum akhiran ing.",
+        "hint": "Apa petunjuk waktu di awal kalimat?"
+      },
+      {
+        "prompt": "I ___ reading a book now.",
+        "options": [
+          "is",
+          "are",
+          "am",
+          "do"
+        ],
+        "key": "am",
+        "why": "I memakai am sebelum verb-ing.",
+        "hint": "Cocokkan subjek dengan kata bantu untuk aktivitas yang berlangsung."
+      },
+      {
+        "prompt": "What ___ she making today?",
+        "options": [
+          "are",
+          "is",
+          "does",
+          "am"
+        ],
+        "key": "is",
+        "why": "Dalam pertanyaan progresif, is ditempatkan sebelum he atau she.",
+        "hint": "Perhatikan subjek yang muncul setelah bagian kosong."
+      }
+    ]
+  },
+  {
+    "title": "Urutan kata & conjunctions",
+    "extra": "Pisahkan kalimat menjadi bagian pendek dan tentukan peran masing-masing.",
+    "questions": [
+      {
+        "prompt": "Susunan kata mana yang benar dan alami dalam bahasa Inggris?",
+        "options": [
+          "She reads every night English articles.",
+          "She reads English articles every night.",
+          "Every night reads she English articles.",
+          "She English articles reads every night."
+        ],
+        "key": "She reads English articles every night.",
+        "why": "Mengikuti pola SVO + Time ('She reads English articles every night'). Pilihan A salah memisahkan Verb dari Object; pilihan C salah membalik 'reads she' (catatan: bentuk yang benar jika Time di depan adalah 'Every night, she reads...'); pilihan D salah menaruh Object sebelum Verb.",
+        "hint": "Cari pelaku, tindakannya, lalu sasaran tindakan."
+      },
+      {
+        "prompt": "Pilih penggabungan kalimat sebab-akibat yang benar secara tata bahasa:",
+        "options": [
+          "Because he studied hard, so he passed the test.",
+          "Because he studied hard, passed the test.",
+          "He studied hard, so he passed the test.",
+          "So he studied hard, he passed the test."
+        ],
+        "key": "He studied hard, so he passed the test.",
+        "why": "Kalimat ini menggabungkan sebab + akibat dengan ', so' dan memiliki Subject lengkap di kedua klausa. Pilihan A salah menggabungkan 'because... so...'; pilihan B kehilangan Subject ('he') pada klausa utama; pilihan D salah menempatkan 'so' di awal kalimat untuk relasi sebab-akibat.",
+        "hint": "Periksa apakah hubungan yang sama sudah ditandai dua kali."
+      },
+      {
+        "prompt": "Lengkapi kalimat berikut: 'The task is challenging, _____ it helps us improve our writing skills.'",
+        "options": [
+          "but",
+          "or",
+          "because",
+          "so"
+        ],
+        "key": "but",
+        "why": "Ada dua ide yang berkontras ('challenging' vs 'helps us improve'), sehingga kata hubung yang tepat adalah 'but'. Pilihan 'or' (pilihan), 'because' (alasan), dan 'so' (akibat) tidak sesuai dengan hubungan kontras kedua klausa.",
+        "hint": "Apakah bagian kedua mendukung atau berlawanan dengan dugaan awal?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan alasan.\nWe left early ___ it was late.",
+        "options": [
+          "so",
+          "or",
+          "but",
+          "because"
+        ],
+        "key": "because",
+        "why": "Because memperkenalkan sebab dari tindakan sebelumnya.",
+        "hint": "Bagian kedua menjawab pertanyaan mengapa atau apa akibatnya?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan akibat.\nIt was cold, ___ I wore a coat.",
+        "options": [
+          "because",
+          "but",
+          "so",
+          "or"
+        ],
+        "key": "so",
+        "why": "So memperkenalkan akibat.",
+        "hint": "Peristiwa mana yang terjadi lebih dulu?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan pertentangan.\nI was tired, ___ I kept working.",
+        "options": [
+          "so",
+          "but",
+          "because",
+          "or"
+        ],
+        "key": "but",
+        "why": "But menandai hasil yang berlawanan dengan dugaan.",
+        "hint": "Apakah tindakan kedua sesuai dengan dugaanmu setelah membaca bagian pertama?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menyatakan alternatif.\nWould you prefer tea ___ coffee?",
+        "options": [
+          "or",
+          "because",
+          "but",
+          "so"
+        ],
+        "key": "or",
+        "why": "Or menghubungkan dua pilihan.",
+        "hint": "Apakah kamu diminta memilih satu atau menggabungkan keduanya?"
+      },
+      {
+        "prompt": "Pilih penghubung penambahan.\nShe speaks English ___ French.",
+        "options": [
+          "because",
+          "but",
+          "so",
+          "and"
+        ],
+        "key": "and",
+        "why": "And menambahkan unsur yang setara.",
+        "hint": "Apakah kedua informasi itu berlaku bersamaan?"
+      },
+      {
+        "prompt": "Pilih objek langsung.\nRina reads books every day.",
+        "options": [
+          "Rina",
+          "reads",
+          "books",
+          "every day"
+        ],
+        "key": "books",
+        "why": "Objek langsung menjawab pertanyaan apa yang dibaca atau dibuat.",
+        "hint": "Apa yang langsung dikenai tindakan?"
+      },
+      {
+        "prompt": "Pilih keterangan waktu.\nWe study at home every night.",
+        "options": [
+          "We",
+          "every night",
+          "study",
+          "at home"
+        ],
+        "key": "every night",
+        "why": "Keterangan waktu menjawab kapan kegiatan berlangsung.",
+        "hint": "Bagian mana yang menjawab pertanyaan kapan?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan alasan.\nI stayed inside ___ it was raining.",
+        "options": [
+          "because",
+          "so",
+          "or",
+          "but"
+        ],
+        "key": "because",
+        "why": "Because memperkenalkan sebab dari tindakan sebelumnya.",
+        "hint": "Bagian kedua menjawab pertanyaan mengapa atau apa akibatnya?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan akibat.\nIt was hot, ___ we bought water.",
+        "options": [
+          "because",
+          "but",
+          "or",
+          "so"
+        ],
+        "key": "so",
+        "why": "So memperkenalkan akibat.",
+        "hint": "Peristiwa mana yang terjadi lebih dulu?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menunjukkan pertentangan.\nIt was raining, ___ we went outside.",
+        "options": [
+          "so",
+          "because",
+          "but",
+          "or"
+        ],
+        "key": "but",
+        "why": "But menandai hasil yang berlawanan dengan dugaan.",
+        "hint": "Apakah tindakan kedua sesuai dengan dugaanmu setelah membaca bagian pertama?"
+      },
+      {
+        "prompt": "Pilih penghubung yang menyatakan alternatif.\nDo you want rice ___ noodles?",
+        "options": [
+          "because",
+          "or",
+          "but",
+          "so"
+        ],
+        "key": "or",
+        "why": "Or menghubungkan dua pilihan.",
+        "hint": "Apakah kamu diminta memilih satu atau menggabungkan keduanya?"
+      },
+      {
+        "prompt": "Pilih penghubung penambahan.\nHe bought milk ___ bread.",
+        "options": [
+          "and",
+          "because",
+          "but",
+          "so"
+        ],
+        "key": "and",
+        "why": "And menambahkan unsur yang setara.",
+        "hint": "Apakah kedua informasi itu berlaku bersamaan?"
+      },
+      {
+        "prompt": "Pilih objek langsung.\nBudi makes coffee every morning.",
+        "options": [
+          "Budi",
+          "makes",
+          "every morning",
+          "coffee"
+        ],
+        "key": "coffee",
+        "why": "Objek langsung menjawab pertanyaan apa yang dibaca atau dibuat.",
+        "hint": "Apa yang langsung dikenai tindakan?"
+      },
+      {
+        "prompt": "Pilih keterangan waktu.\nThey play in the park on Sundays.",
+        "options": [
+          "They",
+          "play",
+          "on Sundays",
+          "in the park"
+        ],
+        "key": "on Sundays",
+        "why": "Keterangan waktu menjawab kapan kegiatan berlangsung.",
+        "hint": "Bagian mana yang menjawab pertanyaan kapan?"
+      }
+    ]
+  }
+]

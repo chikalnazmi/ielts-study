@@ -84,7 +84,7 @@ export default function ColdStartBanner() {
         className="mb-4 flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900 shadow-xs"
       >
         <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-emerald-600" />
-        <span>✅ Server backend sudah aktif dan siap digunakan!</span>
+        <span>Server siap digunakan.</span>
       </div>
     );
   }

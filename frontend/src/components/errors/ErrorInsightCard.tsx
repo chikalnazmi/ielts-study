@@ -1,4 +1,7 @@
 "use client";
+import { RelatedStudy, ReviewBadge } from "./ReviewDesk";
+import { errorCard } from "@/lib/errorPractice";
+import { ReviewCard } from "../Choice";
 
 import { useState } from "react";
 import {
@@ -33,23 +36,27 @@ export default function ErrorInsightCard({
   onDeleted,
 }: ErrorInsightCardProps) {
   const [sentences, setSentences] = useState<ErrorInsightSentence[]>(
-    insight.sentences ?? []
+    insight.sentences ?? [],
   );
   const [showExplanation, setShowExplanation] = useState<boolean>(false);
 
   // Edit Takeaway inline (PATCH /api/errors/:id)
   const [editingTakeaway, setEditingTakeaway] = useState<boolean>(false);
   const [takeawayDraft, setTakeawayDraft] = useState<string>(
-    insight.personal_takeaway ?? ""
+    insight.personal_takeaway ?? "",
   );
   const [savingTakeaway, setSavingTakeaway] = useState<boolean>(false);
 
   // Mini-form tambah kalimat latihan (No-Spoiler)
+
+  const [open, setOpen] = useState(!insight.correct_answer?.trim());
+  const [retry, setRetry] = useState(false);
   const [showAddSentence, setShowAddSentence] = useState<boolean>(false);
   const [newSentence, setNewSentence] = useState<string>("");
   const [checkingSentence, setCheckingSentence] = useState<boolean>(false);
-  const [hintFeedback, setHintFeedback] =
-    useState<GuidedSentenceResult | null>(null);
+  const [hintFeedback, setHintFeedback] = useState<GuidedSentenceResult | null>(
+    null,
+  );
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [inlineSuccess, setInlineSuccess] = useState<string | null>(null);
   const [aiNotConfigured, setAiNotConfigured] = useState<boolean>(false);
@@ -72,7 +79,7 @@ export default function ErrorInsightCard({
       await onUpdated();
     } catch (err) {
       setInlineError(
-        err instanceof Error ? err.message : "Gagal memperbarui catatan."
+        err instanceof Error ? err.message : "Gagal memperbarui catatan.",
       );
     } finally {
       setSavingTakeaway(false);
@@ -108,7 +115,7 @@ export default function ErrorInsightCard({
             practice_instruction: insight.practice_instruction || "",
             sentence: trimmed,
           }),
-        }
+        },
       );
 
       if (!checkRes.is_correct) {
@@ -126,17 +133,20 @@ export default function ErrorInsightCard({
             target_pattern: insight.target_pattern || "",
             practice_instruction: insight.practice_instruction || "",
           }),
-        }
+        },
       );
       setSentences((prev) => [...prev, saved]);
       setNewSentence("");
       setHintFeedback(null);
       setInlineSuccess(
-        "Keren! Kalimat tambahan berhasil lulus & tersimpan. Mau coba bikin lagi?"
+        "Keren! Kalimat tambahan berhasil lulus & tersimpan. Mau coba bikin lagi?",
       );
       await onUpdated();
     } catch (err) {
-      if (err instanceof ApiError && err.code === "AI_PROVIDER_NOT_CONFIGURED") {
+      if (
+        err instanceof ApiError &&
+        err.code === "AI_PROVIDER_NOT_CONFIGURED"
+      ) {
         setAiNotConfigured(true);
         setInlineError(err.message);
       } else if (err instanceof Error) {
@@ -164,7 +174,7 @@ export default function ErrorInsightCard({
             target_pattern: insight.target_pattern || "",
             practice_instruction: insight.practice_instruction || "",
           }),
-        }
+        },
       );
       setSentences((prev) => [...prev, saved]);
       setNewSentence("");
@@ -173,7 +183,7 @@ export default function ErrorInsightCard({
       await onUpdated();
     } catch (err) {
       setInlineError(
-        err instanceof Error ? err.message : "Gagal menyimpan kalimat."
+        err instanceof Error ? err.message : "Gagal menyimpan kalimat.",
       );
     } finally {
       setCheckingSentence(false);
@@ -193,7 +203,7 @@ export default function ErrorInsightCard({
       await onDeleted();
     } catch (err) {
       setInlineError(
-        err instanceof Error ? err.message : "Gagal menghapus refleksi."
+        err instanceof Error ? err.message : "Gagal menghapus refleksi.",
       );
       setDeleting(false);
       setConfirmDelete(false);
@@ -270,142 +280,176 @@ export default function ErrorInsightCard({
         </div>
       </div>
 
-      {/* Soal */}
-      <p className="mt-3.5 whitespace-pre-line text-[16px] font-semibold leading-relaxed text-slate-900">
-        {insight.question_text}
-      </p>
-
-      {/* Perbandingan Pilihan Awal (Slate Netral) vs Jawaban Tepat (Teal Tenang) */}
-      {(insight.user_wrong_answer || insight.correct_answer) && (
-        <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-slate-100/70 px-3.5 py-2.5">
-            <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500">
-              Pilihan Awal
-            </span>
-            <p className="mt-0.5 text-[15px] font-medium text-slate-700">
-              {insight.user_wrong_answer || "—"}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5">
-            <span className="block text-[11px] font-bold uppercase tracking-wide text-teal-800">
-              ✅ Jawaban Tepat
-            </span>
-            <p className="mt-0.5 text-[15px] font-semibold text-teal-950">
-              {insight.correct_answer || "—"}
-            </p>
-          </div>
-        </div>
+      {!retry && (
+        <p className="mt-4 whitespace-pre-line font-semibold">
+          {open ? insight.question_text : errorCard(insight.question_text, insight.correct_answer, insight.user_wrong_answer).prompt}
+        </p>
       )}
-
-      {/* Alasan Terkecoh & Refleksi */}
-      <div className="mt-3.5 space-y-2.5">
-        {displayReason && (
-          <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-wide text-indigo-800">
-                Kenapa Sempat Memilih Itu
-              </span>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                {insight.is_reason_accurate
-                  ? "✅ Prediksi AI Tepat"
-                  : "✏️ Catatan Alasan Sendiri"}
-              </span>
-            </div>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-slate-800">
-              {displayReason}
-            </p>
-          </div>
-        )}
-
-        {/* Takeaway (bisa diedit langsung) */}
-        <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-wide text-sky-800">
-              📝 Hal yang Kupelajari
-            </span>
-            {!editingTakeaway && (
-              <button
-                type="button"
-                onClick={() => setEditingTakeaway(true)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900"
-              >
-                <Edit3 className="h-3 w-3" />
-                <span>Edit</span>
-              </button>
-            )}
-          </div>
-
-          {editingTakeaway ? (
-            <div className="mt-2 space-y-2">
-              <textarea
-                rows={2}
-                value={takeawayDraft}
-                onChange={(e) => setTakeawayDraft(e.target.value)}
-                className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-[16px] text-slate-900 focus:border-sky-500 focus:outline-none"
-              />
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleSaveTakeaway}
-                  disabled={savingTakeaway}
-                  className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
-                >
-                  <Save className="h-3.5 w-3.5" />
-                  <span>{savingTakeaway ? "Menyimpan..." : "Simpan"}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingTakeaway(false);
-                    setTakeawayDraft(insight.personal_takeaway ?? "");
-                  }}
-                  className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-                >
-                  Batal
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-slate-800">
-              {insight.personal_takeaway ||
-                "Belum ada catatan takeaway — klik Edit kalau mau menambahkan ringkasan pribadimu."}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Penjelasan Pola AI (Collapsible) */}
-      {insight.ai_explanation && (
-        <div className="mt-3">
+      {insight.correct_answer?.trim() && (
+        <div className="mt-4">
+          <ReviewBadge id={insight.id} />
+          <div className="review-tools">
           <button
             type="button"
-            onClick={() => setShowExplanation((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+            className="ej-action"
+            onClick={() => setRetry(!retry)}
           >
-            <Bot className="h-3.5 w-3.5 text-sky-600" />
-            <span>
-              {showExplanation
-                ? "Sembunyikan Penjelasan Pola"
-                : "Lihat Penjelasan Pola Soal"}
-            </span>
-            {showExplanation ? (
-              <ChevronUp className="h-3.5 w-3.5" />
-            ) : (
-              <ChevronDown className="h-3.5 w-3.5" />
-            )}
+            {retry ? "Tutup latihan" : "Coba ulang tanpa kunci"}
           </button>
-
-          {showExplanation && (
-            <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700">
-              {insight.ai_explanation}
-            </div>
+          {!retry && <button className="ej-choice" aria-pressed={false} aria-expanded={open}
+            onClick={() => setOpen(!open)}>{open ? "Tutup pembahasan" : "Lihat pembahasan"}</button>}
+          </div>
+          {retry && (
+            <ReviewCard
+              item={insight}
+              label="Latihan kalimat"
+              next={() => {
+                setRetry(false);
+                setOpen(true);
+                setShowAddSentence(true);
+              }}
+            />
           )}
         </div>
       )}
+      {!retry && open && (
+        <>
+          <RelatedStudy item={insight} />
+          {/* Perbandingan Pilihan Awal (Slate Netral) vs Jawaban Tepat (Teal Tenang) */}
+          {(insight.user_wrong_answer || insight.correct_answer) && (
+            <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-100/70 px-3.5 py-2.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                  Pilihan Awal
+                </span>
+                <p className="mt-0.5 text-[15px] font-medium text-slate-700">
+                  {insight.user_wrong_answer || "—"}
+                </p>
+              </div>
 
+              <div className="rounded-xl border border-teal-200 bg-teal-50/70 px-3.5 py-2.5">
+                <span className="block text-[11px] font-bold uppercase tracking-wide text-teal-800">
+                  Jawaban tepat
+                </span>
+                <p className="mt-0.5 text-[15px] font-semibold text-teal-950">
+                  {insight.correct_answer || "—"}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Alasan Terkecoh & Refleksi */}
+          <div className="mt-3.5 space-y-2.5">
+            {displayReason && (
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase tracking-wide text-indigo-800">
+                    Kenapa Sempat Memilih Itu
+                  </span>
+                  <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
+                    {insight.is_reason_accurate
+                      ? "Sesuai dugaan"
+                      : "Catatan sendiri"}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-slate-800">
+                  {displayReason}
+                </p>
+              </div>
+            )}
+
+            {/* Takeaway (bisa diedit langsung) */}
+            <div className="rounded-xl border border-sky-200/80 bg-sky-50/50 p-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold uppercase tracking-wide text-sky-800">
+                  Catatan saya
+                </span>
+                {!editingTakeaway && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingTakeaway(true)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900"
+                  >
+                    <Edit3 className="h-3 w-3" />
+                    <span>Edit</span>
+                  </button>
+                )}
+              </div>
+
+              {editingTakeaway ? (
+                <div className="mt-2 space-y-2">
+                  <textarea
+                    rows={2}
+                    value={takeawayDraft}
+                    onChange={(e) => setTakeawayDraft(e.target.value)}
+                    className="w-full rounded-xl border border-sky-200 bg-white px-3 py-2 text-[16px] text-slate-900 focus:border-sky-500 focus:outline-none"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={handleSaveTakeaway}
+                      disabled={savingTakeaway}
+                      className="inline-flex items-center gap-1 rounded-lg bg-sky-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-700"
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      <span>{savingTakeaway ? "Menyimpan..." : "Simpan"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingTakeaway(false);
+                        setTakeawayDraft(insight.personal_takeaway ?? "");
+                      }}
+                      className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-slate-800">
+                  {insight.personal_takeaway ||
+                    "Belum ada catatan takeaway — klik Edit kalau mau menambahkan ringkasan pribadimu."}
+                </p>
+              )}
+            </div>
+          </div>
+
+          {/* Penjelasan Pola AI (Collapsible) */}
+          {insight.ai_explanation && (
+            <div className="mt-3">
+              <button
+                type="button"
+                onClick={() => setShowExplanation((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900"
+              >
+                <Bot className="h-3.5 w-3.5 text-sky-600" />
+                <span>
+                  {showExplanation
+                    ? "Sembunyikan Penjelasan Pola"
+                    : "Lihat Penjelasan Pola Soal"}
+                </span>
+                {showExplanation ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
+              </button>
+
+              {showExplanation && (
+                <div className="mt-2 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700">
+                  {insight.ai_explanation}
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      )}
       {/* Daftar Kalimat Latihan + Mini Input */}
-      <div className="mt-4 border-t border-slate-100 pt-3.5 space-y-3">
+      <div
+        hidden={retry || !open}
+        className="mt-4 border-t border-slate-100 pt-3.5 space-y-3"
+      >
         {/* Ringkasan Misi / Pola Latihan di Kartu Arsip */}
         {(insight.target_pattern ||
           insight.practice_instruction ||
@@ -455,7 +499,7 @@ export default function ErrorInsightCard({
                 className="flex items-start gap-2.5 rounded-xl border border-teal-200/80 bg-teal-50/40 px-3.5 py-2.5 text-[15px] text-slate-900"
               >
                 <span className="mt-0.5 shrink-0 rounded-md bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800">
-                  #{idx + 1} ✅
+                  {idx + 1}
                 </span>
                 <span className="leading-relaxed">{s.sentence}</span>
               </li>
@@ -469,7 +513,8 @@ export default function ErrorInsightCard({
               <input
                 type="text"
                 value={newSentence}
-                onChange={(e) => setNewSentence(e.target.value)}
+                disabled={checkingSentence}
+                onChange={(e) => { setNewSentence(e.target.value); setHintFeedback(null); }}
                 placeholder={`Buat kalimat baru pola ${insight.category}...`}
                 className="w-full flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
               />
@@ -491,7 +536,7 @@ export default function ErrorInsightCard({
             {hintFeedback && !hintFeedback.is_correct && (
               <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
                 <p className="font-bold text-amber-900">
-                  💡 Clue Perbaikan (Edit langsung di kotak atas):
+                  Petunjuk
                 </p>
                 <p className="mt-1 leading-relaxed">{hintFeedback.hint_id}</p>
               </div>

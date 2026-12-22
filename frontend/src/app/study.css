@@ -1,0 +1,152 @@
+/* Shared English Journal surfaces */
+.study {
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  --paper: #fffefa;
+  --ink: #183e30;
+  --border: #dce5d9;
+}
+.study :is(button, a, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #53886e;
+  outline-offset: 3px;
+}
+.study :is(button, a, input, textarea, select, summary) {
+  scroll-margin: 24px 0 112px;
+}
+.study button:disabled { cursor: not-allowed; }
+.study :where(button, a) { transition: background-color .16s, border-color .16s, color .16s; }
+.study .room .brand { font-size: 18px; gap: 8px; }
+.study .room aside .brand { margin-inline: 0; }
+.study .room aside nav button { min-height: 48px; }
+.study .room aside .profile { padding: 10px; }
+.study .room .hero, .study .room .box {
+  box-shadow: 0 3px 6px #203e3403, 0 10px 26px #203e3404;
+}
+.study .room .daily-plan .row[aria-current] .tile {
+  outline: 2px solid #72997a;
+  outline-offset: 2px;
+}
+.study .room .sync-status, .study .draft-hint {
+  color: #456352;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.study .room .sync-status { margin-top: 22px; }
+.study .room .storage-info { margin-top: 6px; }
+.study .room .storage-info summary { padding: 8px 0; }
+.study .room .review-summary {
+  background: linear-gradient(120deg, #e6efdf, #f2f5e9);
+}
+.study .room .home-grid .row { line-height: 1.45; }
+.study .module-body {
+  --wash: #e7efe2;
+  --accent: #28563e;
+}
+.study [data-page="/vocab"], .study [data-page="/journal"] {
+  --wash: #f5ebd9;
+  --accent: #834d26;
+}
+.study [data-page="/errors"], .study [data-page="/speaking"] {
+  --wash: #e3efed;
+  --accent: #235c58;
+}
+.study .section-path {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.study .section-path a {
+  padding: 8px 0;
+  font-weight: 500;
+  color: #536a5e;
+}
+.study .section-path a:hover { text-decoration: underline; }
+.study .section-path span { color: #85958a; margin-inline: 4px; }
+.study .module-body > div > header {
+  position: relative;
+  padding: clamp(20px, 3.5vw, 36px);
+  background:
+    radial-gradient(ellipse 230px 160px at 98% 145%, #ffffff75 60%, transparent 61%),
+    radial-gradient(ellipse 280px 170px at 84% 158%, #ffffff55 65%, transparent 66%),
+    linear-gradient(104deg, var(--wash), color-mix(in srgb, var(--wash) 64%, var(--paper)));
+  border-radius: 24px;
+}
+.study .module-body > div > header h1 {
+  font-family: var(--font-lora), Georgia, serif;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0;
+  font-size: clamp(30px, 3vw, 42px);
+}
+.study .module-body > div > header p {
+  margin-top: 8px;
+  font-size: 15px;
+  max-width: 58ch;
+  line-height: 1.65;
+  color: #425d50;
+}
+.study .module-body > div > header button { min-height: 44px; }
+.study .module-body .ej-card,
+.study .module-body :is(section,article).bg-white {
+  background-color: var(--paper);
+  border-color: var(--border);
+  box-shadow: 0 4px 16px #213b2e05;
+}
+.study .module-body :is(input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select),
+.study dialog :is(.ej-input, textarea) {
+  background-color: white;
+  border-color: #c6d6c9;
+  border-radius: 12px;
+}
+.study .module-body textarea, .study dialog textarea { line-height: 1.7; }
+.study .module-body .ej-label { color: var(--accent); }
+.study .module-body .ej-choice { min-height: 44px; }
+.study .module-body .ej-card audio { width: 100%; }
+.study .module-body .studio-empty {
+  border: 1px dashed #bbcfbe;
+  background: #f2f6ef;
+  border-radius: 16px;
+  padding: 24px;
+  font-size: 15px;
+  color: #415f4e;
+  line-height: 1.7;
+}
+.study .module-body .studio-entry strong { color: var(--accent); font-size: 14px; }
+.study .module-body .studio-entry p { max-width: 72ch; line-height: 1.8; }
+.study dialog[open] { box-shadow: 0 20px 70px #142c2338; }
+.study dialog::backdrop { background: #122e2459; backdrop-filter: blur(4px); }
+.study dialog button[aria-label="Tutup"] { min-height: 44px; min-width: 44px; }
+.study dialog .room .option { line-height: 1.55; min-height: 48px; }
+.study dialog .room .stem { font-size: 19px; line-height: 1.55; }
+@media (max-width: 1050px) {
+  .study .room aside .brand { font-size: 16px; }
+}
+@media (max-width: 760px) {
+  .study .module-body > div > header { border-radius: 19px; padding: 20px; }
+  .study .module-body > div > header h1 { font-size: 29px; }
+  .study .room #mobile { margin-bottom: 15px; }
+  .study .room header h1 { font-size: clamp(26px, 7vw, 32px); }
+  .study .frame { padding-bottom: 0 !important; }
+  .study .room footer { box-shadow: 0 -6px 24px #25493108; }
+  .study .room footer button { font-size: clamp(10px, 2.9vw, 12px); }
+  .study .room footer button:nth-child(3) svg {
+    background: var(--g);
+    color: white;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+    padding: 4px;
+  }
+  .study .module-body .ej-choice { padding-inline: 12px; }
+  .study .module-body .ej-card { min-width: 0; }
+  .study :where(textarea,select,input) { font-size: 16px; }
+  .study dialog[open] > div:first-child { padding-block: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study :where(button, a) { transition: none; }
+}
+
+.study .module-body .ej-hero .ej-label { color: #d1ebcf; }

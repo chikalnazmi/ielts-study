@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 import { ApiError, apiFetch, getLocalDateString } from "@/lib/api";
 import { speakEnglishWord } from "@/lib/speech";
-import { useAIProvider } from "@/context/AIProviderContext";
 import { GuidedSentenceResult } from "@/types/grammar";
 import {
   CreateVocabNotePayload,
@@ -33,8 +32,6 @@ export default function VocabActiveRecallForm({
   defaultDate,
   onSaved,
 }: VocabActiveRecallFormProps) {
-  const { provider } = useAIProvider();
-
   const [noteDate, setNoteDate] = useState<string>(
     defaultDate || getLocalDateString()
   );
@@ -68,8 +65,6 @@ export default function VocabActiveRecallForm({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const step2Unlocked = meaningResult !== null || manualStep2Unlocked;
-  const activeProviderLabel =
-    provider === "openai" ? "ChatGPT (GPT-4o mini)" : "Gemini 3.5 Flash-Lite";
 
   const handleCheckMeaning = async () => {
     setMeaningError(null);
@@ -271,7 +266,7 @@ export default function VocabActiveRecallForm({
 
         <div className="inline-flex items-center gap-1.5 self-start rounded-full border border-violet-200 bg-violet-50/70 px-3 py-1 text-xs font-semibold text-violet-700 sm:self-center">
           <Sparkles className="h-3.5 w-3.5" />
-          <span>AI Aktif: {activeProviderLabel}</span>
+          <span>Catatan kata baru</span>
         </div>
       </div>
 
@@ -366,7 +361,7 @@ export default function VocabActiveRecallForm({
             <span>
               {checkingMeaning
                 ? "Mengecek Arti..."
-                : "🤖 Cek Kebenaran Arti ke AI"}
+                : "Cek arti"}
             </span>
           </button>
 
@@ -498,7 +493,7 @@ export default function VocabActiveRecallForm({
                 step2Unlocked ? "text-slate-900" : "text-slate-400"
               }`}
             >
-              Step 2 — Buat Contoh Kalimat Memakai Kata Ini (No-Spoiler)
+              Latihan kalimat
             </h3>
           </div>
 
@@ -512,8 +507,8 @@ export default function VocabActiveRecallForm({
 
         {!step2Unlocked ? (
           <div className="mt-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 text-sm text-slate-500">
-            Klik tombol <strong>&quot;🤖 Cek Kebenaran Arti ke AI&quot;</strong>{" "}
-            di Step 1 terlebih dahulu untuk membuka area latihan kalimat.
+            Klik <strong>Cek arti</strong> di atas untuk membuka area latihan
+            kalimat.
           </div>
         ) : (
           <div className="mt-4 space-y-4">
@@ -552,7 +547,7 @@ export default function VocabActiveRecallForm({
                   <span>
                     {checkingSentence
                       ? "Memeriksa..."
-                      : "🤖 Cek Konteks & Grammar"}
+                      : "Cek kalimat"}
                   </span>
                 </button>
               </div>
@@ -583,7 +578,7 @@ export default function VocabActiveRecallForm({
               <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-sm font-bold text-amber-900">
-                    💡 Petunjuk Perbaikan (No-Spoiler — Edit Langsung di Kotak!)
+                    Petunjuk
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                     <span
@@ -594,7 +589,7 @@ export default function VocabActiveRecallForm({
                       }`}
                     >
                       Konteks Makna:{" "}
-                      {sentenceFeedback.context_ok ? "✅ Tepat" : "⚠️ Belum Pas"}
+                      {sentenceFeedback.context_ok ? "Tepat" : "Perlu dicek"}
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 ${
@@ -604,7 +599,7 @@ export default function VocabActiveRecallForm({
                       }`}
                     >
                       Grammar:{" "}
-                      {sentenceFeedback.grammar_ok ? "✅ Tepat" : "⚠️ Perlu Dicek"}
+                      {sentenceFeedback.grammar_ok ? "Tepat" : "Perlu dicek"}
                     </span>
                   </div>
                 </div>
@@ -627,7 +622,7 @@ export default function VocabActiveRecallForm({
             <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-semibold text-slate-800">
-                  ✅ Kalimat Lulus ({passedSentences.length})
+                  Kalimat lulus ({passedSentences.length})
                 </h4>
                 <span className="text-xs text-slate-500">
                   Bisa tambah beberapa kalimat sekaligus
@@ -648,7 +643,7 @@ export default function VocabActiveRecallForm({
                     >
                       <div className="flex items-start gap-2">
                         <span className="mt-0.5 rounded-md bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
-                          #{idx + 1} ✅
+                          {idx + 1}
                         </span>
                         <span className="leading-relaxed">{item}</span>
                       </div>

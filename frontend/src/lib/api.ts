@@ -232,6 +232,7 @@ const INDONESIAN_MONTHS_FULL = [
 ];
 
 export function formatIndonesianDate(dateStr: string): string {
+  if (!dateStr) return "Tanggal tidak tersedia";
   const parts = dateStr.split("-");
   if (parts.length !== 3) {
     return dateStr;

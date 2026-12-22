@@ -1,0 +1,111 @@
+.studio-practice, .studio-recorder, .studio-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.studio-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.studio-parts button {
+  padding: 12px 5px;
+  font-size: 15px;
+  font-weight: 700;
+  background: #f0f4ee;
+  color: #345849;
+  border-radius: 15px;
+}
+.studio-parts small { display: block; font-size: 12px; font-weight: 500; margin-top: 2px; }
+.studio-parts [aria-pressed="true"], .studio-tools [aria-pressed="true"] {
+  background: #205842;
+  border-color: #205842;
+  color: white;
+}
+.studio-question, .writing-plan {
+  border-radius: 18px;
+  padding: clamp(15px, 2vw, 26px);
+  background: linear-gradient(120deg, #e6f1eb, #f1f5ec);
+}
+.studio-question h2, .studio-idea h2 {
+  font: 500 clamp(24px, 3vw, 33px)/1.35 var(--font-lora), Georgia, serif;
+  max-width: 38ch;
+  margin: 10px 0 18px;
+  letter-spacing: -.025em;
+}
+.studio-row, .studio-controls, .studio-tools, .studio-words div, .word-goal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio-row, .studio-controls { justify-content: space-between; }
+.studio-tools button, .studio-row button, .studio-recorder a, .studio-controls button, .idea-next, .studio-coach summary, .studio-guide summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.studio-tools button {
+  background: #fffefa;
+  border: 1px solid #cddbd2;
+  color: #264d3b;
+  border-radius: 14px;
+  padding: 8px 14px;
+}
+.studio-row button, .studio-recorder a, .draft-link { color: #24573f; }
+.studio-guide summary, .studio-coach summary { cursor: pointer; color: #215640; text-align: left; }
+.studio-guide summary::after, .studio-coach summary::after { content: "+"; margin-left: 6px; }
+.studio-guide details[open] summary::after, .studio-coach[open] summary::after { content: "−"; }
+.studio-guide ol { list-style: decimal; padding-left: 22px; font-size: 15px; line-height: 1.8; }
+.studio-guide details p { margin-top: 8px; font-style: italic; }
+.studio-recorder { gap: 8px; }
+.studio-controls { padding: 12px 16px; background: #f5f6ef; border-radius: 16px; }
+.studio-recorder[data-live="true"] .studio-controls { background: #fcf1e4; }
+.studio-recorder[data-live="true"] .studio-controls button { background: #9b422b; }
+.studio-recorder audio { width: 100%; }
+.studio-eval { border-top: 1px solid #dae4d6; padding-top: 16px; }
+.studio-eval .studio-tools, .writing-plan .studio-tools { margin-top: 10px; }
+.studio .studio-idea { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.studio .studio-idea > div { max-width: 100%; }
+.studio .studio-idea .idea-next {
+  color: #234635;
+  background: #f9eed5;
+  border-radius: 14px;
+  padding: 9px 16px;
+}
+.studio-entry .studio-row span, .studio-words span {
+  padding: 5px 10px;
+  font-size: 13px;
+  background: #f5f0e5;
+  color: #714622;
+  border-radius: 11px;
+}
+.studio-words [data-used="true"] { background: #dfefdc; color: #22573b; }
+.studio-words small, .writing-plan small { display: block; margin-bottom: 7px; color: #436550; font-weight: 600; }
+.writing-plan p { font: 500 19px/1.45 var(--font-lora), Georgia, serif; }
+.writing-plan .studio-tools button { flex: 1; padding: 6px; min-width: 43px; font-size: 13px; }
+.studio-form textarea { line-height: 1.75; resize: vertical; }
+.word-goal { font-size: 14px; color: #305643; }
+.word-goal progress { flex: 1; min-width: 65px; accent-color: #235c43; height: 10px; }
+.studio-coach { padding: 8px 14px; border-radius: 14px; background: #eff4eb; }
+.studio-coach p { font-size: 14px; line-height: 1.65; }
+.studio-coach .coach-quote, .coach-feedback { margin: 10px 0; border-radius: 14px; padding: 14px; background: #fffefa; }
+.studio-coach select { max-width: 100%; text-overflow: ellipsis; }
+@media (max-width: 580px) {
+  .studio-parts { gap: 5px; }
+  .studio-parts button { font-size: 14px; }
+  .studio-parts small { font-size: 11px; }
+  .studio .studio-practice { padding: 12px; }
+  .studio .studio-question { padding: 13px; }
+  .studio-row .ej-label { font-size: 10px; letter-spacing: .08em; }
+  .studio-controls strong { font-size: 24px; }
+  .studio-controls { padding: 10px; }
+  .studio-controls button { padding: 10px 12px; }
+  .studio > .ej-action, .studio-form > .ej-action { width: 100%; }
+  .studio-form .writing-plan { padding: 12px; }
+  .studio-tools button { min-height: 44px; }
+}

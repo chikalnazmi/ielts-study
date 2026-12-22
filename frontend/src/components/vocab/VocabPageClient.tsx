@@ -1,6 +1,11 @@
 "use client";
+import WordPractice from "./WordPractice";
+import { useAuth } from "@/context/AuthContext";
+import { useStudySync } from "@/lib/useStudySync";
+import { nextReview, readWordReview } from "@/lib/vocabReview";
+import Sheet from "../Sheet";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useReducer, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -16,15 +21,21 @@ import EmptyState from "@/components/ui/EmptyState";
 import { CardListSkeleton } from "@/components/ui/PageSkeleton";
 import VocabActiveRecallForm from "@/components/vocab/VocabActiveRecallForm";
 import VocabNoteCard from "@/components/vocab/VocabNoteCard";
-import {
-  apiFetch,
-  formatIndonesianDate,
-  getLocalDateString,
-} from "@/lib/api";
+import { apiFetch, formatIndonesianDate, getLocalDateString } from "@/lib/api";
 import { getCached, invalidateCachePrefix, setCached } from "@/lib/cache";
 import { VocabNote, VocabNoteListResponse } from "@/types/vocab";
 
 export default function VocabPageClient() {
+  const { user } = useAuth();
+  return user ? <Vocabulary key={user.id} uid={user.id} /> : null;
+}
+
+function Vocabulary({ uid }: { uid: number }) {
+  const { status } = useStudySync(uid);
+  const [, refreshProgress] = useReducer((n: number) => n + 1, 0);
+  const [storageError, setStorageError] = useState("");
+  const [sentenceTarget, setSentenceTarget] = useState<number | null>(null);
+  const [entryOpen, setEntryOpen] = useState(false);
   const [notes, setNotes] = useState<VocabNote[]>([]);
   const [countsByDate, setCountsByDate] = useState<Record<string, number>>({});
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -73,7 +84,7 @@ export default function VocabPageClient() {
       try {
         const qs = params.toString() ? `?${params.toString()}` : "";
         const data = await apiFetch<VocabNoteListResponse>(
-          `/api/vocab-notes${qs}`
+          `/api/vocab-notes${qs}`,
         );
         setCached(cacheKey, data);
         setNotes(data.notes ?? []);
@@ -82,13 +93,13 @@ export default function VocabPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil bank kosakata dari backend."
+            : "Gagal mengambil bank kosakata dari backend.",
         );
       } finally {
         setLoading(false);
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -116,7 +127,7 @@ export default function VocabPageClient() {
       try {
         const qs = params.toString() ? `?${params.toString()}` : "";
         const data = await apiFetch<VocabNoteListResponse>(
-          `/api/vocab-notes${qs}`
+          `/api/vocab-notes${qs}`,
         );
         if (!active) return;
         setCached(cacheKey, data);
@@ -128,7 +139,7 @@ export default function VocabPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil bank kosakata dari backend."
+            : "Gagal mengambil bank kosakata dari backend.",
         );
       } finally {
         if (active) setLoading(false);
@@ -150,7 +161,7 @@ export default function VocabPageClient() {
     invalidateCachePrefix("vocab:");
     invalidateCachePrefix("dashboard:");
     setToastMessage(
-      `Kosakata untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`
+      `Kosakata untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`,
     );
     if (selectedDate !== null && selectedDate !== savedDate) {
       setSelectedDate(savedDate);
@@ -183,9 +194,24 @@ export default function VocabPageClient() {
     });
   };
 
+  const progress = new Map(notes.map(n => [n.id, readWordReview(uid, n.id)]));
+  function rate(note: VocabNote, remembered: boolean) {
+    const previous = readWordReview(uid, note.id);
+    const review = nextReview(previous, remembered, getLocalDateString(), Date.now());
+    try {
+      localStorage.setItem("ej-vocab:" + uid + ":" + note.id,
+        [review.date, review.level, review.changed].join("|"));
+      refreshProgress();
+      setStorageError("");
+      window.dispatchEvent(new Event("ej-study-change"));
+    } catch {
+      setStorageError("Jadwal belum tersimpan. Periksa izin penyimpanan browser.");
+    }
+  }
+
   const totalAllVocab = Object.values(countsByDate).reduce(
     (sum, val) => sum + val,
-    0
+    0,
   );
 
   return (
@@ -195,20 +221,19 @@ export default function VocabPageClient() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
             <BookOpen className="h-3.5 w-3.5" />
-            <span>Personal Active Recall Vocabulary</span>
+            <span>Active recall</span>
           </div>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Vocab Notes
+            Vocabulary
           </h1>
           <p className="mt-1 text-[15px] text-slate-600">
-            Catat kosakata baru yang kamu temui di Estudyme, cek kebenaran
-            artimu ke AI, lalu latih memakai kata tersebut dalam kalimat.
+            Kata yang kamu kumpulkan untuk diingat dan dipakai lagi.
           </p>
         </div>
 
         <div className="self-start rounded-2xl border border-indigo-200 bg-indigo-50/70 px-4 py-2.5 text-center sm:self-center">
-          <span className="block text-xs font-semibold uppercase tracking-wide text-indigo-700">
-            Total Bank Kata
+          <span className="block text-xs font-medium text-indigo-700">
+            Total kata
           </span>
           <span className="text-2xl font-bold tabular-nums text-indigo-950">
             {totalAllVocab}
@@ -228,28 +253,36 @@ export default function VocabPageClient() {
       )}
 
       {/* Form Active Recall Vocab (2 Tahap) */}
-      <VocabActiveRecallForm
-        defaultDate={selectedDate ?? getLocalDateString()}
-        onSaved={handleSaved}
-      />
+      <button className="ej-action" onClick={() => setEntryOpen(true)}>
+        Tambah kata
+      </button>
+      {!loading && !fetchError && (
+        <WordPractice notes={notes} progress={progress} rate={rate}
+          filtered={!!selectedDate || !!debouncedQuery}
+          status={status} error={storageError} practiceSentence={setSentenceTarget} />
+      )}
+      {entryOpen && (
+        <Sheet title="Tambah kata" close={() => setEntryOpen(false)}>
+          <VocabActiveRecallForm
+            defaultDate={selectedDate ?? getLocalDateString()}
+            onSaved={async (d) => {
+              await handleSaved(d);
+              setEntryOpen(false);
+            }}
+          />
+        </Sheet>
+      )}
 
       {/* Area Bank Kosakata + Kalender */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-        {/* Kiri: Kalender Bulanan */}
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-6">
-            <MonthCalendar
-              accentColor="indigo"
-              title="Kalender Kosakata"
-              countsByDate={countsByDate}
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-            />
-          </div>
-        </div>
-
-        {/* Kanan: Pencarian, Mode Kuis Global, & Daftar Kartu Kosakata */}
-        <div className="space-y-4 lg:col-span-7">
+      <section className="space-y-4">
+        <MonthCalendar
+          accentColor="indigo"
+          title="Kalender Kosakata"
+          countsByDate={countsByDate}
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+        />
+        <div className="space-y-4">
           {/* Toolbar Search + Global Hide Meanings */}
           <div className="space-y-3 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
             <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
@@ -354,8 +387,8 @@ export default function VocabPageClient() {
                 debouncedQuery
                   ? `Tidak ada kosakata yang cocok dengan "${debouncedQuery}"`
                   : selectedDate
-                  ? `Belum ada kosakata pada ${formatIndonesianDate(selectedDate)}`
-                  : "Belum ada kosakata yang tersimpan"
+                    ? `Belum ada kosakata pada ${formatIndonesianDate(selectedDate)}`
+                    : "Belum ada kosakata yang tersimpan"
               }
               description="Masukkan kosakata baru dari Estudyme pada form di atas untuk mulai membangun bank kata pribadimu."
             />
@@ -367,6 +400,9 @@ export default function VocabPageClient() {
                   <VocabNoteCard
                     key={note.id}
                     note={note}
+                    review={progress.get(note.id)}
+                    focusSentence={sentenceTarget === note.id}
+                    onFocused={() => setSentenceTarget(null)}
                     isMeaningHidden={isHidden}
                     onToggleMeaning={() => handleToggleCardMeaning(note.id)}
                     onUpdated={handleUpdated}

@@ -78,7 +78,7 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     };
 
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-slate-50 px-4 py-8">
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-[radial-gradient(ellipse_at_top_left,#386852,#123a30_65%)] px-4 py-8">
         <div className="w-full max-w-md">
           <ColdStartBanner />
 
@@ -92,12 +92,12 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
                 priority
                 className="h-14 w-14 rounded-2xl object-cover shadow-sm"
               />
-              <h1 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">
-                English Journal Hub
+              <span className="ej-label mt-4">IELTS • Study Studio</span>
+              <h1 className="mt-2 text-4xl font-serif tracking-tight text-indigo-900">
+                English Journal
               </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Jurnal belajar pribadi — setiap akun punya catatan &amp;
-                kalender sendiri supaya tidak tercampur.
+                Masuk untuk melanjutkan latihan, merekam sesi speaking, dan menulis jurnal.
               </p>
             </div>
 

@@ -14,7 +14,6 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
-import { useAIProvider } from "@/context/AIProviderContext";
 import {
   apiFetch,
   formatIndonesianDate,
@@ -46,12 +45,71 @@ function formatQuestionTypeLabel(qType: DailyQuizQuestionType): string {
   }
 }
 
+type Retries = Record<number, number>;
+
+function retryKey(session: GrammarDailyQuizSession) {
+  return `grammar-retry:${session.user_id}:${session.id}`;
+}
+
+function readRetries(session: GrammarDailyQuizSession | null) {
+  const result: Retries = {};
+  if (!session) return result;
+  try {
+    const stored = JSON.parse(localStorage.getItem(retryKey(session)) ?? "{}");
+    for (const q of session.questions ?? []) {
+      const index = stored?.[q.id];
+      if (q.is_correct === false && Number.isInteger(index) && q.options_json?.[index] != null) {
+        result[q.id] = index;
+      }
+    }
+  } catch {
+    // Practice still works if browser storage is unavailable.
+  }
+  return result;
+}
+
+// Never use the explanation or the answer key to build a clue.
+function quizClue(topic: string, prompt: string, type: string, choice: string, again: boolean) {
+  if (/\b(do|does|did)(n['’]t)?\b/i.test(choice)) {
+    return again
+      ? "Ubah kalimatnya ke bentuk positif dulu. Saat kata bantu muncul, apa yang berubah?"
+      : "Perhatikan kata bantu dan kata kerja utama. Apakah keduanya perlu berubah mengikuti subjek atau waktu?";
+  }
+  if (/simple.present|present.simple/i.test(topic)) {
+    return again
+      ? "Ganti subjek dengan kata ganti yang setara. Periksa lagi perubahan kata kerjanya."
+      : "Cari subjeknya dulu. Apakah bentuk kata kerja cocok dengan jumlah pelakunya?";
+  }
+  if (/article|determiner/i.test(topic)) {
+    return again ? "Ucapkan kata benda itu. Dengarkan bunyi awalnya dan perhatikan jumlah benda." : "Apakah pembaca sudah tahu benda spesifik yang dimaksud?";
+  }
+  if (/quantifier|countable/i.test(topic)) {
+    return again ? "Periksa juga apakah kalimatnya negatif, positif, atau pertanyaan." : "Bisakah benda ini langsung dihitung tanpa satuan tambahan?";
+  }
+  if (/preposition/i.test(topic) && /\d|day\b|month|year/i.test(prompt)) {
+    return again ? "Urutkan penanda waktu dari rentang luas hingga waktu yang spesifik." : "Apakah petunjuk waktunya berupa jam, hari, atau rentang waktu?";
+  }
+  if (/continuous|progressive|tense/i.test(topic)) {
+    return again ? "Cek bentuk kata bantu dan kata kerja utama sebagai satu pasangan." : "Kapan tindakannya berlangsung? Cari petunjuk waktu dalam kalimat.";
+  }
+  if (/conjunction/i.test(topic)) {
+    return again ? "Apakah kedua bagian saling mendukung atau bertentangan?" : "Baca kedua bagian secara terpisah. Bagaimana hubungan maknanya?";
+  }
+  if (type === "identify_part") {
+    return again ? "Apa yang diterangkan kata itu dalam kalimat?" : "Cari pelaku dan tindakannya dulu, lalu cek fungsi kata yang ditanyakan.";
+  }
+  return again
+    ? "Bandingkan dua opsi yang paling mirip. Perubahan kecil mana yang memengaruhi makna atau tata bahasa?"
+    : type === "fill_blank"
+      ? "Baca kata sebelum dan sesudah bagian kosong. Jenis kata apa yang dibutuhkan?"
+      : "Pisahkan subjek dan predikat. Periksa bentuk kata dan urutannya satu per satu.";
+}
+
 export default function DailyGrammarQuizPanel({
   topic,
 }: {
   topic: GrammarReferenceTopic;
 }) {
-  const { provider } = useAIProvider();
   const [todayDate] = useState<string>(() => getLocalDateString());
 
   const [session, setSession] = useState<GrammarDailyQuizSession | null>(null);
@@ -59,6 +117,7 @@ export default function DailyGrammarQuizPanel({
   const [generating, setGenerating] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const [retries, setRetries] = useState<Retries>({});
   const [answeringIds, setAnsweringIds] = useState<Record<number, boolean>>({});
   const [savingErrorIds, setSavingErrorIds] = useState<Record<number, boolean>>(
     {}
@@ -74,6 +133,7 @@ export default function DailyGrammarQuizPanel({
           )}/daily-quiz?date=${encodeURIComponent(todayDate)}`
         );
         if (!active) return;
+        setRetries(readRetries(res.session));
         setSession(res.session ?? null);
         setErrorMsg(null);
       } catch (err) {
@@ -109,12 +169,13 @@ export default function DailyGrammarQuizPanel({
           }),
         }
       );
+      setRetries(readRetries(res.session));
       setSession(res.session ?? null);
     } catch (err) {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : "Gagal membuat 10 soal kuis harian dari AI. Silakan coba lagi."
+          : "Gagal membuat soal. Silakan coba lagi."
       );
     } finally {
       setGenerating(false);
@@ -123,6 +184,19 @@ export default function DailyGrammarQuizPanel({
 
   const handleSelectOption = async (questionId: number, optionIndex: number) => {
     if (!session || answeringIds[questionId]) return;
+    const question = session.questions.find((q) => q.id === questionId);
+    if (!question || question.is_correct) return;
+    if (question.user_selected_index != null) {
+      // Preserve the server's original attempt for scoring and Error Insights.
+      const next = { ...retries, [questionId]: optionIndex };
+      setRetries(next);
+      try {
+        localStorage.setItem(retryKey(session), JSON.stringify(next));
+      } catch {
+        // Keep in-memory retries available in private browsing.
+      }
+      return;
+    }
     setAnsweringIds((prev) => ({ ...prev, [questionId]: true }));
     setErrorMsg(null);
 
@@ -216,10 +290,7 @@ export default function DailyGrammarQuizPanel({
               Sedang menyusun 10 soal baru untuk &ldquo;{topic.title}&rdquo;...
             </p>
             <p className="mt-0.5 text-xs leading-relaxed text-indigo-900/80 sm:text-sm">
-              AI ({provider === "openai" ? "ChatGPT" : "Gemini"}) sedang
-              memastikan tiap soal 100% berbeda dari riwayatmu, memiliki tepat 1
-              jawaban benar, dan dilengkapi pembahasan bahasa Indonesia
-              (±10–15 detik).
+              Menyiapkan 10 soal baru untuk topik ini...
             </p>
           </div>
         </div>
@@ -260,9 +331,8 @@ export default function DailyGrammarQuizPanel({
               <Sparkles className="h-3.5 w-3.5" />
               Kuis Harian · {formatIndonesianDate(todayDate)}
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-              Provider aktif:{" "}
-              {provider === "openai" ? "🤖 ChatGPT" : "✨ Gemini"}
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+              {formatIndonesianDate(todayDate)}
             </span>
           </div>
 
@@ -283,7 +353,7 @@ export default function DailyGrammarQuizPanel({
             className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700 sm:w-auto"
           >
             <Sparkles className="h-4.5 w-4.5" />
-            <span>✨ Buat 10 Soal Baru Hari Ini</span>
+            <span>Buat soal</span>
           </button>
         </div>
       </div>
@@ -296,11 +366,14 @@ export default function DailyGrammarQuizPanel({
     (q) => q.user_selected_index !== null && q.user_selected_index !== undefined
   ).length;
   const liveScore = questions.filter((q) => q.is_correct === true).length;
+  const solved = questions.filter((q) =>
+    q.is_correct || (q.is_correct === false && retries[q.id] === q.correct_index)
+  ).length;
   const progressPct = Math.min(
     100,
-    Math.round((answeredCount / Math.max(1, totalQuestions)) * 100)
+    Math.round((solved / Math.max(1, totalQuestions)) * 100)
   );
-  const allCompleted = session.is_completed || answeredCount >= totalQuestions;
+  const allCompleted = solved >= totalQuestions;
 
   return (
     <div className="space-y-4">
@@ -318,9 +391,8 @@ export default function DailyGrammarQuizPanel({
             <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-xs font-bold text-white">
               Ronde {session.round_number}
             </span>
-            <span className="text-xs font-semibold text-slate-600 sm:text-sm">
-              {formatIndonesianDate(session.quiz_date)} ·{" "}
-              {session.ai_provider === "openai" ? "🤖 ChatGPT" : "✨ Gemini"}
+            <span className="text-xs font-medium text-slate-600 sm:text-sm">
+              {formatIndonesianDate(session.quiz_date)}
             </span>
           </div>
 
@@ -329,7 +401,7 @@ export default function DailyGrammarQuizPanel({
               Terjawab {answeredCount}/{totalQuestions}
             </span>
             <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-800 ring-1 ring-emerald-200">
-              Benar {liveScore}
+              Tuntas {solved}/{totalQuestions}
             </span>
           </div>
         </div>
@@ -345,14 +417,12 @@ export default function DailyGrammarQuizPanel({
       {/* Daftar 10 Soal */}
       <div className="space-y-4">
         {questions.map((q, idx) => {
-          const chosenIdx = q.user_selected_index;
-          const hasAnswered = chosenIdx !== null && chosenIdx !== undefined;
-          const isRight = q.is_correct === true;
+          const chosenIdx = retries[q.id] ?? q.user_selected_index;
+          const hasAnswered = chosenIdx != null;
+          const isRight = q.is_correct === true ||
+            (q.is_correct === false && retries[q.id] === q.correct_index);
           const isAnswering = Boolean(answeringIds[q.id]);
           const isSavingError = Boolean(savingErrorIds[q.id]);
-          const correctOptionText =
-            q.options_json?.[q.correct_index] ?? `Opsi ${q.correct_index + 1}`;
-
           return (
             <div
               key={q.id}
@@ -379,7 +449,7 @@ export default function DailyGrammarQuizPanel({
 
                   let style =
                     "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40";
-                  if (hasAnswered) {
+                  if (isRight) {
                     if (isCorrectOption) {
                       style =
                         "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
@@ -390,11 +460,14 @@ export default function DailyGrammarQuizPanel({
                     }
                   }
 
+                  if (!isRight && isChosen) {
+                    style = "border-amber-400 bg-amber-50 text-amber-950";
+                  }
                   return (
                     <button
                       key={`${q.id}-opt-${optIdx}`}
                       type="button"
-                      disabled={hasAnswered || isAnswering}
+                      disabled={isRight || isAnswering}
                       onClick={() => void handleSelectOption(q.id, optIdx)}
                       className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-[15px] transition-colors disabled:cursor-default ${style}`}
                     >
@@ -408,7 +481,7 @@ export default function DailyGrammarQuizPanel({
                       {isAnswering && !hasAnswered && (
                         <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-600" />
                       )}
-                      {hasAnswered && isCorrectOption && (
+                      {isRight && isCorrectOption && (
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                       )}
                       {hasAnswered && isChosen && !isCorrectOption && (
@@ -427,23 +500,28 @@ export default function DailyGrammarQuizPanel({
                       : "border-amber-200 bg-amber-50/90 text-amber-950"
                   }`}
                 >
-                  <p className="font-bold">
-                    {isRight
-                      ? "✅ Jawabanmu tepat!"
-                      : `💡 Jawaban paling tepat: "${correctOptionText}"`}
-                  </p>
-                  <p className="mt-1.5 whitespace-pre-line">
-                    {q.explanation_id}
-                  </p>
+                  <div role="status" aria-live="polite">
+                    <p className="font-bold">
+                      {isRight
+                        ? q.is_correct ? "Tepat!" : "Berhasil kamu perbaiki!"
+                        : retries[q.id] == null ? "Petunjuk" : "Petunjuk lanjutan"}
+                    </p>
+                    <p className="mt-1.5 whitespace-pre-line">
+                      {isRight
+                        ? q.explanation_id
+                        : quizClue(topic.title, q.prompt_text, q.question_type,
+                            q.options_json?.[chosenIdx] ?? "", retries[q.id] != null)}
+                    </p>
+                    {!isRight && <p className="mt-2 font-medium">Langsung pilih lagi, ya.</p>}
+                  </div>
 
-                  {/* Tombol 1-klik Simpan ke Error Insights khusus soal yang dijawab salah */}
-                  {!isRight && (
+                  {isRight && q.is_correct === false && (
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-amber-200/80 pt-2.5">
                       {q.saved_to_error_insight ? (
                         <>
                           <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 px-3 py-1.5 text-xs font-bold text-emerald-800">
                             <BookmarkCheck className="h-3.5 w-3.5" />
-                            <span>✅ Tersimpan di Error Insights</span>
+                            <span>Tersimpan</span>
                           </span>
                           <Link
                             href="/errors"
@@ -468,7 +546,7 @@ export default function DailyGrammarQuizPanel({
                           <span>
                             {isSavingError
                               ? "Menyimpan..."
-                              : "📌 Simpan ke Error Insights"}
+                              : "Simpan ke Bedah Soal"}
                           </span>
                         </button>
                       )}
@@ -491,15 +569,13 @@ export default function DailyGrammarQuizPanel({
               </div>
               <div>
                 <h4 className="text-lg font-bold text-slate-900">
-                  🎉 Skor Ronde {session.round_number}: {liveScore}/
+                  Ronde {session.round_number} tuntas · Benar sejak awal {liveScore}/
                   {totalQuestions}
                 </h4>
                 <p className="mt-1 text-sm leading-relaxed text-slate-600">
-                  {liveScore >= 8
-                    ? "Mantap sekali! Pola grammar topik ini sudah sangat menempel di kepalamu."
-                    : liveScore >= 5
-                      ? "Progres bagus! Simpan nomor yang masih meleset ke Error Insights agar kamu bisa latihan bikin kalimat ulang."
-                      : "Permulaan yang baik! Cermati pembahasan tiap nomor di atas, lalu coba ronde berikutnya untuk melihat peningkatanmu."}
+                  {liveScore === totalQuestions
+                    ? "Semua tepat di percobaan pertama. Coba pakai polanya dalam kalimatmu sendiri."
+                    : `Kamu berhasil memperbaiki ${solved - liveScore} soal. Simpan yang ingin kamu ulang ke Error Insights.`}
                 </p>
               </div>
             </div>
@@ -510,7 +586,7 @@ export default function DailyGrammarQuizPanel({
               className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
             >
               <RefreshCw className="h-4 w-4" />
-              <span>🔄 Buat 10 Soal Baru Lagi (Ronde Berikutnya)</span>
+              <span>Buat soal lagi</span>
             </button>
           </div>
         </div>

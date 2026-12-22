@@ -21,14 +21,14 @@ interface StudyStatsGridProps {
   loading?: boolean;
 }
 
-const RANGE_OPTIONS: { id: PeriodRange; label: string }[] = [
+export const RANGE_OPTIONS: { id: PeriodRange; label: string }[] = [
   { id: "daily", label: "Hari Ini" },
   { id: "weekly", label: "Minggu Ini" },
   { id: "monthly", label: "Bulan Ini" },
 ];
 
 function calcPercent(current: number, target: number): number {
-  if (target <= 0) return current > 0 ? 100 : 100;
+  if (target <= 0) return 0;
   return Math.min(100, Math.round((current / target) * 100));
 }
 
@@ -166,7 +166,9 @@ export default function StudyStatsGrid({
                 </div>
               </div>
 
-              {showProgressBars ? (
+              {showProgressBars && card.target <= 0 ? (
+                <p className="mt-3 text-xs text-slate-500">Tanpa target</p>
+              ) : showProgressBars ? (
                 <div className="mt-3">
                   <div className="flex items-center justify-between text-[11px] font-medium text-slate-500">
                     <span>Target: {card.target}</span>

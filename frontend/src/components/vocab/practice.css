@@ -1,0 +1,92 @@
+.word-practice, .word-face {
+  padding: clamp(18px, 3vw, 30px);
+  border: 1px solid #dee6d8;
+  border-radius: 22px;
+  background: #fffefa;
+  overflow-wrap: anywhere;
+}
+.word-practice h2, .word-deck h2 {
+  font: 500 clamp(24px, 3vw, 32px)/1.2 var(--font-lora), Georgia, serif;
+  letter-spacing: -.025em;
+  margin: 6px 0;
+}
+.word-heading, .word-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.word-practice .ej-action { gap: 9px; }
+.word-help, .word-practice details, .word-practice small, .word-deck {
+  line-height: 1.6;
+  color: #435f51;
+}
+.word-help, .word-practice details { font-size: 14px; margin-top: 12px; }
+.word-practice small { display: block; margin-top: 10px; }
+.word-practice summary, .word-back summary { cursor: pointer; font-weight: 600; padding-block: 6px; }
+.word-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  margin: 18px 0;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+}
+.word-stats span { padding: 12px 5px; border-radius: 14px; background: #f4f2ea; }
+.word-stats span:nth-child(2) { background: #fcf0dc; color: #774722; }
+.word-stats span:last-child, .word-badge { background: #e8f2e3; color: #24503a; }
+.word-stats b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.word-badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 15px; }
+.word-deck { overflow-wrap: anywhere; }
+.word-deck .word-heading { font-size: 13px; font-weight: 600; }
+.word-deck progress { width: 100%; accent-color: #245a40; height: 8px; }
+.word-face {
+  background: linear-gradient(140deg, #f7f1e5, #f5f8ef);
+  margin: 14px 0 20px;
+  padding-block: 36px;
+  text-align: center;
+}
+.word-face h2 { font-size: clamp(32px, 6vw, 44px); color: #173e31; margin: 14px 0; }
+.word-actions { justify-content: center; gap: 8px; }
+.word-face .word-actions { margin-top: 16px; }
+.word-face button, .word-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 8px 12px;
+  border-radius: 24px;
+  min-height: 44px;
+  background: #fffefa;
+  border: 1px solid #d2dfd0;
+}
+.word-back { border-top: 1px solid #d6dece; margin-top: 22px; padding-top: 16px; }
+.word-back strong { font-size: 21px; }
+.word-back p { margin-block: 10px; }
+.word-back details { text-align: left; font-size: 14px; }
+.word-finish { display: grid; gap: 15px; text-align: center; }
+.word-finish ul { text-align: left; padding: 14px; border-radius: 12px; background: #f6f0e3; }
+.word-finish button { justify-content: center; white-space: normal; }
+.word-deck button:focus-visible { outline: 3px solid #508763; outline-offset: 3px; }
+@media(max-width: 460px) {
+  .word-practice .word-heading, .word-practice .ej-action, .word-practice > button { width: 100%; }
+  .word-stats { font-size: 12px; gap: 5px; }
+  .word-deck .word-actions > button { padding-inline: 10px; }
+}
+
+.word-deck .word-face + .word-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.word-deck .word-face + .word-actions button {
+  width: 100%;
+  min-height: 48px;
+  white-space: normal;
+  padding: 10px 6px;
+}
+.word-deck progress { appearance: none; background: #dce6d8; border-radius: 8px; overflow: hidden; }
+.word-deck progress::-webkit-progress-bar { background: #dce6d8; }
+.word-deck progress::-webkit-progress-value { background: #245a40; }

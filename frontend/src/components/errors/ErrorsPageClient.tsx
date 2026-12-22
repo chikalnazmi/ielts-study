@@ -1,4 +1,6 @@
 "use client";
+import ReviewDesk from "./ReviewDesk";
+import Sheet from "../Sheet";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
@@ -8,7 +10,6 @@ import {
   ClipboardCheck,
   Plus,
   RefreshCw,
-  Sparkles,
 } from "lucide-react";
 import MonthCalendar from "@/components/MonthCalendar";
 import CategoryFocusChart from "@/components/errors/CategoryFocusChart";
@@ -16,11 +17,7 @@ import ErrorInsightCard from "@/components/errors/ErrorInsightCard";
 import ErrorTrendChart from "@/components/errors/ErrorTrendChart";
 import EmptyState from "@/components/ui/EmptyState";
 import { CardListSkeleton } from "@/components/ui/PageSkeleton";
-import {
-  apiFetch,
-  formatIndonesianDate,
-  getLocalDateString,
-} from "@/lib/api";
+import { apiFetch, formatIndonesianDate, getLocalDateString } from "@/lib/api";
 import { getCached, invalidateCachePrefix, setCached } from "@/lib/cache";
 import {
   CategoryBreakdownItem,
@@ -39,7 +36,7 @@ const ErrorAnalyzeForm = dynamic(
         <div className="skeleton mt-3 h-28 w-full" />
       </div>
     ),
-  }
+  },
 );
 
 export default function ErrorsPageClient() {
@@ -55,7 +52,7 @@ export default function ErrorsPageClient() {
 
   const [formOpen, setFormOpen] = useState<boolean>(false);
   const [formDefaultDate, setFormDefaultDate] = useState<string>(() =>
-    getLocalDateString()
+    getLocalDateString(),
   );
 
   const [loading, setLoading] = useState<boolean>(true);
@@ -73,7 +70,7 @@ export default function ErrorsPageClient() {
     async (
       dateFilter: string | null,
       categoryFilter: string | null,
-      skipCache = false
+      skipCache = false,
     ) => {
       const today = getLocalDateString();
       const params = new URLSearchParams();
@@ -96,7 +93,7 @@ export default function ErrorsPageClient() {
       setFetchError(null);
       try {
         const data = await apiFetch<ErrorInsightListResponse>(
-          `/api/errors?${params.toString()}`
+          `/api/errors?${params.toString()}`,
         );
         setCached(cacheKey, data);
         applyData(data);
@@ -104,13 +101,13 @@ export default function ErrorsPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil data Error Insights dari backend."
+            : "Gagal mengambil data Error Bank dari backend.",
         );
       } finally {
         setLoading(false);
       }
     },
-    [applyData]
+    [applyData],
   );
 
   useEffect(() => {
@@ -136,9 +133,12 @@ export default function ErrorsPageClient() {
     }
 
     (async () => {
+      await Promise.resolve();
+      if (!active) return;
+      setLoading(true);
       try {
         const data = await apiFetch<ErrorInsightListResponse>(
-          `/api/errors?${params.toString()}`
+          `/api/errors?${params.toString()}`,
         );
         if (!active) return;
         setCached(cacheKey, data);
@@ -149,7 +149,7 @@ export default function ErrorsPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil data Error Insights dari backend."
+            : "Gagal mengambil data Error Bank dari backend.",
         );
       } finally {
         if (active) setLoading(false);
@@ -176,9 +176,10 @@ export default function ErrorsPageClient() {
     invalidateCachePrefix("errors:");
     invalidateCachePrefix("dashboard:");
     setToastMessage(
-      `Refleksi pola belajar untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`
+      `Refleksi pola belajar untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`,
     );
-    if (selectedDate !== null && selectedDate !== savedDate) {
+    if (selectedCategory || (selectedDate !== null && selectedDate !== savedDate)) {
+      setSelectedCategory(null);
       setSelectedDate(savedDate);
       return;
     }
@@ -202,28 +203,21 @@ export default function ErrorsPageClient() {
       {/* Header Tenang Anti-Beban */}
       <header className="flex flex-col gap-4 rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between sm:p-6">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Peta Pola Belajar &amp; Refleksi</span>
-          </div>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Error Insights
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900">
+            Bedah soal
           </h1>
           <p className="mt-1 text-[15px] text-slate-600">
-            Bedah soal Estudyme dengan OCR in-memory, pahami alasan di balik
-            pilihanmu, dan latih ulang polanya tanpa beban.
+            Simpan dan pelajari lagi soal yang keliru.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() =>
-            formOpen ? setFormOpen(false) : handleOpenNewForm()
-          }
+          onClick={() => (formOpen ? setFormOpen(false) : handleOpenNewForm())}
           className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-[15px] font-semibold text-white shadow-xs transition-colors hover:bg-indigo-700"
         >
           <Plus className="h-4.5 w-4.5" />
-          <span>{formOpen ? "Tutup Form" : "Bedah Soal Baru"}</span>
+          <span>{formOpen ? "Tutup" : "Tambah soal"}</span>
         </button>
       </header>
 
@@ -236,6 +230,10 @@ export default function ErrorsPageClient() {
           <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
           <span>{toastMessage}</span>
         </div>
+      )}
+
+      {!loading && !fetchError && (
+        <ReviewDesk items={items} filtered={!!selectedDate || !!selectedCategory} />
       )}
 
       {/* Bagian Atas — 2 Grafik Visual Responsif (7 + 5 kolom) */}
@@ -258,29 +256,26 @@ export default function ErrorsPageClient() {
 
       {/* Collapsible Form Bedah Soal Baru (Lazy-loaded saat dibuka) */}
       {formOpen && (
-        <ErrorAnalyzeForm
-          isOpen={formOpen}
-          onClose={() => setFormOpen(false)}
-          defaultDate={formDefaultDate}
-          onSaved={handleSaved}
-        />
+        <Sheet title="Bedah soal" close={() => setFormOpen(false)}>
+          <ErrorAnalyzeForm
+            isOpen={formOpen}
+            onClose={() => setFormOpen(false)}
+            defaultDate={formDefaultDate}
+            onSaved={handleSaved}
+          />
+        </Sheet>
       )}
 
       {/* Area Jelajah Kalender + Daftar Refleksi */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-6">
-            <MonthCalendar
-              accentColor="sky"
-              title="Kalender Refleksi"
-              countsByDate={countsByDate}
-              selectedDate={selectedDate}
-              onSelectDate={setSelectedDate}
-            />
-          </div>
-        </div>
-
-        <div className="space-y-4 lg:col-span-7">
+      <section className="space-y-4">
+        <MonthCalendar
+          accentColor="sky"
+          title="Kalender Refleksi"
+          countsByDate={countsByDate}
+          selectedDate={selectedDate}
+          onSelectDate={setSelectedDate}
+        />
+        <div className="space-y-4">
           {/* Header Filter Daftar Refleksi */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-xs">
             <div>

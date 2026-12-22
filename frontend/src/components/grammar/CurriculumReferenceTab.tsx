@@ -1,7 +1,10 @@
 "use client";
 
+import GrammarTrack, { useGrammarPlan } from "./GrammarTrack";
+import { grammarStatus } from "@/lib/grammarPractice";
+import ActiveRecallForm from "./ActiveRecallForm";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   BookOpen,
@@ -31,7 +34,7 @@ const DailyGrammarQuizPanel = dynamic(
         <div className="skeleton mt-3 h-24 w-full" />
       </div>
     ),
-  }
+  },
 );
 
 const REF_TOPICS_CACHE_KEY = "grammar-ref:topics";
@@ -39,8 +42,149 @@ const REF_TOPIC_TTL_MS = 5 * 60 * 1000; // 5 menit karena materi referensi stati
 
 type PracticeMode = "basic" | "daily";
 
-export default function CurriculumReferenceTab() {
+// Match the prompt so shuffling questions cannot change their clues.
+// Keep clues independent of the answer key and the post-success explanation.
+const basicClues: [RegExp, string, string][] = [
+  [
+    /clause lengkap/i,
+    "Siapa yang melakukan sesuatu dalam pilihanmu? Apa tindakannya?",
+    "Coba tandai pelaku dan kata kerjanya. Kalau hanya menjelaskan waktu atau tempat, bagian apa yang masih kurang?",
+  ],
+  [
+    /online articles/i,
+    "Perhatikan kata yang muncul setelah kata yang ditanyakan.",
+    "Apakah kata itu menamai sesuatu, menyatakan tindakan, atau menjelaskan sifat benda?",
+  ],
+  [
+    /fragment/i,
+    "Baca pilihanmu sebagai satu kalimat utuh. Apakah idenya masih menggantung?",
+    "Cari subjek dan predikat. Lalu cek apakah kata penghubung di awal membuatnya bergantung pada klausa lain.",
+  ],
+  [
+    /several useful charts/i,
+    "Apa yang dinyatakan ada dalam laporan itu?",
+    "Perhatikan jumlah benda setelah bagian kosong. Apakah bentuk kata kerjanya cocok?",
+  ],
+  [
+    /kalimat nominal/i,
+    "Apakah predikatnya menjelaskan keadaan atau tindakan?",
+    "Periksa hubungan antara subjek dan pelengkap. Apakah ada unsur yang hilang atau berlebih?",
+  ],
+  [
+    /double verb/i,
+    "Cari kata kerja utama pada tiap pilihan.",
+    "Periksa apakah dua kata kerja dipakai bersamaan tanpa pola yang mendukungnya.",
+  ],
+  [
+    /penggunaan kata benda/i,
+    "Apakah benda yang dimaksud bisa dihitung langsung?",
+    "Coba letakkan angka di depan kata bendanya. Apakah kamu perlu satuan tambahan?",
+  ],
+  [
+    /finished the notes/i,
+    "Apa yang dibagikan kepada kelas?",
+    "Periksa jumlah benda yang dirujuk dan peran kata ganti setelah kata kerja.",
+  ],
+  [
+    /irregular plural/i,
+    "Ingat bentuk tunggal setiap pilihan.",
+    "Periksa perubahan di tengah kata, bukan hanya akhirannya.",
+  ],
+  [
+    /European museum/i,
+    "Ucapkan kedua kata setelah bagian kosong dengan suara pelan.",
+    "Bedakan huruf pertama yang tertulis dari bunyi pertama yang terdengar.",
+  ],
+  [
+    /pendidikan secara umum/i,
+    "Apakah pembaca sudah tahu sistem pendidikan tertentu yang dimaksud?",
+    "Bayangkan kamu sedang membahas sebuah konsep secara luas. Apakah ada pembatas dalam konteksnya?",
+  ],
+  [
+    /graphs on page/i,
+    "Apa fungsi nomor halaman dalam kalimat ini?",
+    "Bisakah pembaca menunjuk grafik tertentu hanya dari informasi yang diberikan?",
+  ],
+  [
+    /sugar left/i,
+    "Bagaimana kamu mengukur bahan ini?",
+    "Periksa apakah bendanya dapat dihitung langsung, lalu ingat makna jumlah yang diminta.",
+  ],
+  [
+    /include .*charts/i,
+    "Perhatikan bentuk negatif dalam kalimatnya.",
+    "Apakah maksud kalimatnya masih menyisakan beberapa grafik atau sama sekali tidak ada?",
+  ],
+  [
+    /people work/i,
+    "Apa yang sedang dihitung dalam pertanyaan ini?",
+    "Apakah satuannya orang per orang atau takaran bahan?",
+  ],
+  [
+    /simple present/i,
+    "Cocokkan setiap subjek dengan kata kerjanya.",
+    "Jika ada kata bantu, periksa apakah penanda subjek muncul dua kali. Jika tidak ada, cek bentuk kata kerja utama.",
+  ],
+  [
+    /this library/i,
+    "Perhatikan kata bantu dan kata kerja utama. Mana yang menandai subjek tunggal?",
+    "Coba buat bentuk positifnya dulu. Saat dibuat negatif, apakah penanda tunggal perlu muncul dua kali?",
+  ],
+  [
+    /adverb .*never/i,
+    "Cari kata kerja utama dan kata keterangan frekuensi.",
+    "Bandingkan posisi kata keterangan terhadap kata kerja biasa dan kata penghubung subjek.",
+  ],
+  [
+    /please be quiet/i,
+    "Mengapa pembicara meminta orang lain tenang?",
+    "Apakah kegiatan ini rutinitas atau sedang berlangsung saat permintaan dibuat?",
+  ],
+  [
+    /urutan preposisi/i,
+    "Kelompokkan ketiga keterangan waktunya.",
+    "Bandingkan rentang bulan, hari tertentu, dan jam yang spesifik.",
+  ],
+  [
+    /state verb/i,
+    "Apakah kata kerjanya menyatakan keadaan atau aktivitas?",
+    "Bedakan sesuatu yang dirasakan atau diketahui dari tindakan yang sedang berlangsung.",
+  ],
+  [
+    /susunan kata/i,
+    "Temukan pelaku, tindakan, dan sasaran tindakan.",
+    "Sisihkan dulu keterangan tambahan. Apakah urutan inti kalimatnya sudah alami?",
+  ],
+  [
+    /sebab-akibat/i,
+    "Tentukan mana penyebab dan mana akibat.",
+    "Cek apakah hubungan yang sama ditandai dua kali dalam satu kalimat.",
+  ],
+  [
+    /task is challenging/i,
+    "Apa yang kamu duga akan terjadi setelah membaca bagian pertama?",
+    "Apakah bagian kedua mendukung dugaanmu atau justru berlawanan?",
+  ],
+];
+
+function basicClue(prompt: string, attempts: number) {
+  const match = basicClues.find(([pattern]) => pattern.test(prompt));
+  return attempts === 1
+    ? (match?.[1] ?? "Periksa fungsi kata dan hubungan antarbagian kalimat.")
+    : (match?.[2] ??
+        "Bandingkan dua pilihan yang paling mirip. Bagian kecil mana yang mengubah maknanya?");
+}
+
+export default function CurriculumReferenceTab({
+  onSaved,
+}: {
+  onSaved: (date: string) => Promise<void>;
+}) {
+  const [noteSlug, setNoteSlug] = useState("");
   const [topics, setTopics] = useState<GrammarReferenceTopic[]>([]);
+  const plan = useGrammarPlan(topics);
+  const lastKey = "ej-grammar-last:" + plan.uid;
+  const request = useRef(0);
   const [loadingTopics, setLoadingTopics] = useState<boolean>(true);
   const [listError, setListError] = useState<string | null>(null);
 
@@ -51,16 +195,18 @@ export default function CurriculumReferenceTab() {
   const [loadingDetail, setLoadingDetail] = useState<boolean>(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
-  // Jawaban user per question ID di Mini Practice: { [questionId]: selectedOption }
   const [selectedAnswers, setSelectedAnswers] = useState<
-    Record<number, string>
+    Record<number, { choice: string; attempts: number }>
   >({});
   const [practiceMode, setPracticeMode] = useState<PracticeMode>("basic");
 
   const fetchTopicDetail = useCallback(
     async (slug: string) => {
       if (!slug) return;
+      const token = ++request.current;
+      try { localStorage.setItem(lastKey, slug); } catch { /* Optional shortcut */ }
       setSelectedSlug(slug);
+      setLoadingDetail(false);
       setDetailError(null);
 
       if (detailCache[slug]) {
@@ -68,7 +214,7 @@ export default function CurriculumReferenceTab() {
       }
 
       const cachedDetail = getCached<GrammarReferenceTopic>(
-        `grammar-ref:detail:${slug}`
+        `grammar-ref:detail:${slug}`,
       );
       if (cachedDetail) {
         setDetailCache((prev) => ({ ...prev, [slug]: cachedDetail }));
@@ -78,21 +224,22 @@ export default function CurriculumReferenceTab() {
       setLoadingDetail(true);
       try {
         const detail = await apiFetch<GrammarReferenceTopic>(
-          `/api/grammar-ref/topics/${encodeURIComponent(slug)}`
+          `/api/grammar-ref/topics/${encodeURIComponent(slug)}`,
         );
         setCached(`grammar-ref:detail:${slug}`, detail, REF_TOPIC_TTL_MS);
         setDetailCache((prev) => ({ ...prev, [slug]: detail }));
       } catch (err) {
+        if (request.current !== token) return;
         setDetailError(
           err instanceof Error
             ? err.message
-            : "Gagal memuat detail topik referensi."
+            : "Gagal memuat detail topik referensi.",
         );
       } finally {
-        setLoadingDetail(false);
+        if (request.current === token) setLoadingDetail(false);
       }
     },
-    [detailCache]
+    [detailCache, lastKey],
   );
 
   useEffect(() => {
@@ -104,17 +251,23 @@ export default function CurriculumReferenceTab() {
         let list = getCached<GrammarReferenceTopic[]>(REF_TOPICS_CACHE_KEY);
         if (!list) {
           list = await apiFetch<GrammarReferenceTopic[]>(
-            "/api/grammar-ref/topics"
+            "/api/grammar-ref/topics",
           );
           setCached(REF_TOPICS_CACHE_KEY, list, REF_TOPIC_TTL_MS);
         }
         if (!active) return;
         setTopics(list);
         if (list.length > 0) {
-          const firstSlug = list[0].slug;
+          let firstSlug = list[0].slug;
+          try {
+            const last = localStorage.getItem(lastKey);
+            if (last && list.some(t => t.slug === last)) firstSlug = last;
+          } catch { /* Start at the first topic without storage. */ }
+          const requested = new URLSearchParams(window.location.search).get("topic");
+          if (requested && list.some(t => t.slug === requested)) firstSlug = requested;
           setSelectedSlug(firstSlug);
           const cachedFirst = getCached<GrammarReferenceTopic>(
-            `grammar-ref:detail:${firstSlug}`
+            `grammar-ref:detail:${firstSlug}`,
           );
           if (cachedFirst) {
             setDetailCache({ [firstSlug]: cachedFirst });
@@ -122,12 +275,12 @@ export default function CurriculumReferenceTab() {
             setLoadingDetail(true);
             try {
               const firstDetail = await apiFetch<GrammarReferenceTopic>(
-                `/api/grammar-ref/topics/${encodeURIComponent(firstSlug)}`
+                `/api/grammar-ref/topics/${encodeURIComponent(firstSlug)}`,
               );
               setCached(
                 `grammar-ref:detail:${firstSlug}`,
                 firstDetail,
-                REF_TOPIC_TTL_MS
+                REF_TOPIC_TTL_MS,
               );
               if (active) {
                 setDetailCache({ [firstSlug]: firstDetail });
@@ -137,7 +290,7 @@ export default function CurriculumReferenceTab() {
                 setDetailError(
                   detailErr instanceof Error
                     ? detailErr.message
-                    : "Gagal memuat detail topik pertama."
+                    : "Gagal memuat detail topik pertama.",
                 );
               }
             } finally {
@@ -150,7 +303,7 @@ export default function CurriculumReferenceTab() {
           setListError(
             err instanceof Error
               ? err.message
-              : "Gagal mengambil daftar topik referensi A1."
+              : "Gagal mengambil daftar topik referensi A1.",
           );
         }
       } finally {
@@ -162,18 +315,24 @@ export default function CurriculumReferenceTab() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [lastKey]);
 
   const activeTopic = selectedSlug ? detailCache[selectedSlug] : undefined;
   const correctExamples = (activeTopic?.examples ?? []).filter(
-    (ex) => ex.is_correct
+    (ex) => ex.is_correct,
   );
   const incorrectExamples = (activeTopic?.examples ?? []).filter(
-    (ex) => !ex.is_correct
+    (ex) => !ex.is_correct,
   );
 
   const handleSelectOption = (questionId: number, option: string) => {
-    setSelectedAnswers((prev) => ({ ...prev, [questionId]: option }));
+    setSelectedAnswers((prev) => ({
+      ...prev,
+      [questionId]: {
+        choice: option,
+        attempts: (prev[questionId]?.attempts ?? 0) + 1,
+      },
+    }));
   };
 
   const handleResetQuiz = () => {
@@ -232,6 +391,20 @@ export default function CurriculumReferenceTab() {
             </div>
           </div>
 
+          <div className="track-summary">
+            <b>{plan.mastered} dari {topics.length} topik dikuasai</b>
+            <progress aria-label="Topik dikuasai" value={plan.mastered} max={topics.length} />
+            {plan.due[0] && plan.due[0].slug !== selectedSlug && (
+              <button className="track-link" onClick={() => void fetchTopicDetail(plan.due[0].slug)}>
+                {plan.progress.has(plan.due[0].id) ? "Ulangi" : "Pelajari"} · {plan.due[0].title} →
+              </button>
+            )}
+            <details>
+              <summary>Cara menghitung progres</summary>
+              <p>Selesaikan Latihan 3 langkah. Tiga sesi terjadwal tanpa kesalahan menandai topik dikuasai. Jika ada jawaban yang perlu diperbaiki, ulangi hari ini. Kuis dasar dan kuis harian tetap terpisah.</p>
+              <small>{plan.status}</small>
+            </details>
+          </div>
           {/* Dropdown cepat di HP */}
           <div className="mt-3 lg:hidden">
             <label
@@ -249,7 +422,7 @@ export default function CurriculumReferenceTab() {
               {topics.map((t) => (
                 <option key={t.id} value={t.slug}>
                   {String(t.learning_order).padStart(2, "0")}. {t.title} (
-                  {t.cefr_level})
+                  {t.cefr_level}) · {grammarStatus(plan.progress.get(t.id)?.level)}
                 </option>
               ))}
             </select>
@@ -292,6 +465,7 @@ export default function CurriculumReferenceTab() {
                   >
                     {t.title}
                   </p>
+                  <small className="track-badge">{grammarStatus(plan.progress.get(t.id)?.level)}</small>
                   {t.category?.name && (
                     <p className="mt-1 text-xs text-slate-500">
                       {t.category.name}
@@ -336,19 +510,68 @@ export default function CurriculumReferenceTab() {
                 {String(activeTopic.learning_order).padStart(2, "0")}.{" "}
                 {activeTopic.title}
               </h2>
+              <GrammarTrack
+                key={selectedSlug}
+                topic={activeTopic}
+                plan={plan}
+                clue={basicClue}
+                onTopic={(slug) => void fetchTopicDetail(slug)}
+                onNote={() => {
+                  setNoteSlug(selectedSlug);
+                  window.requestAnimationFrame(() => {
+                    const input = document.getElementById("grammar-explanation");
+                    input?.focus();
+                    input?.scrollIntoView({ block: "center" });
+                  });
+                }}
+              />
+              <div className="mt-4 flex flex-wrap gap-3">
+                <a
+                  href="#latihan-topik"
+                  className="rounded-xl bg-emerald-800 px-4 py-3 text-sm font-semibold text-white"
+                >
+                  Kuis dasar & harian
+                </a>
+                <button
+                  type="button"
+                  className="rounded-xl border px-4 py-3 text-sm font-semibold"
+                  aria-expanded={noteSlug === selectedSlug}
+                  onClick={() =>
+                    setNoteSlug(noteSlug === selectedSlug ? "" : selectedSlug)
+                  }
+                >
+                  {noteSlug === selectedSlug
+                    ? "Tutup catatan"
+                    : "+ Catatan topik"}
+                </button>
+              </div>
+              {noteSlug === selectedSlug && (
+                <ActiveRecallForm
+                  key={selectedSlug}
+                  initialTopic={activeTopic.title}
+                  onSaved={async (date) => {
+                    setNoteSlug("");
+                    await onSaved(date);
+                  }}
+                />
+              )}
 
               <div className="mt-3 rounded-xl border border-slate-200/80 bg-slate-50 p-3 text-xs leading-relaxed text-slate-600 sm:text-sm">
                 <p>
                   <strong className="text-slate-800">Sumber Utama:</strong>{" "}
                   {activeTopic.source_book}
-                  {activeTopic.source_unit ? ` — ${activeTopic.source_unit}` : ""}
+                  {activeTopic.source_unit
+                    ? ` — ${activeTopic.source_unit}`
+                    : ""}
                   {activeTopic.source_pages
                     ? ` (hal. ${activeTopic.source_pages})`
                     : ""}
                 </p>
                 {activeTopic.secondary_source_book && (
                   <p className="mt-1">
-                    <strong className="text-slate-800">Referensi Pendamping:</strong>{" "}
+                    <strong className="text-slate-800">
+                      Referensi Pendamping:
+                    </strong>{" "}
                     {activeTopic.secondary_source_book}
                     {activeTopic.secondary_source_unit
                       ? ` — ${activeTopic.secondary_source_unit}`
@@ -399,7 +622,9 @@ export default function CurriculumReferenceTab() {
             <section className="rounded-xl border border-slate-200 p-4 sm:p-5">
               <div className="flex items-center gap-2 text-base font-bold text-slate-900">
                 <FileSearch className="h-4.5 w-4.5 text-sky-600" />
-                <span>Cara Mengenali Pola di Kalimat (Pattern Recognition)</span>
+                <span>
+                  Cara Mengenali Pola di Kalimat (Pattern Recognition)
+                </span>
               </div>
               <p className="mt-2 whitespace-pre-line text-[16px] leading-relaxed text-slate-800">
                 {activeTopic.recognition_guide}
@@ -415,8 +640,8 @@ export default function CurriculumReferenceTab() {
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {/* Contoh Benar */}
                 <div className="space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
-                    ✅ Kalimat Benar ({correctExamples.length})
+                  <p className="text-xs font-semibold text-emerald-800">
+                    Kalimat tepat ({correctExamples.length})
                   </p>
                   {correctExamples.map((ex) => (
                     <div
@@ -442,8 +667,8 @@ export default function CurriculumReferenceTab() {
 
                 {/* Contoh Salah / Kontekstual */}
                 <div className="space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wide text-amber-800">
-                    ⚠️ Contoh Salah / Perlu Konteks ({incorrectExamples.length})
+                  <p className="text-xs font-semibold text-amber-800">
+                    Perlu diperhatikan ({incorrectExamples.length})
                   </p>
                   {incorrectExamples.map((ex) => (
                     <div
@@ -496,11 +721,11 @@ export default function CurriculumReferenceTab() {
                       </h4>
                       <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <div className="rounded-lg border border-rose-200 bg-rose-50/70 p-2.5 text-sm text-rose-950">
-                          <span className="font-bold">❌ Salah: </span>
+                          <span className="font-semibold">Salah: </span>
                           {mistake.wrong_pattern}
                         </div>
                         <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 text-sm text-emerald-950">
-                          <span className="font-bold">✅ Tepat: </span>
+                          <span className="font-semibold">Tepat: </span>
                           {mistake.right_pattern}
                         </div>
                       </div>
@@ -544,7 +769,10 @@ export default function CurriculumReferenceTab() {
             )}
 
             {/* 14 & 15. Latihan Dasar (3 Soal) & Kuis Harian AI (10 Soal Baru/Hari) */}
-            <section className="space-y-4 border-t border-slate-100 pt-5">
+            <section
+              id="latihan-topik"
+              className="scroll-mt-24 space-y-4 border-t border-slate-100 pt-5"
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <HelpCircle className="h-5 w-5 text-indigo-600" />
@@ -561,7 +789,7 @@ export default function CurriculumReferenceTab() {
                       className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Ulangi Latihan</span>
+                      <span>Ulangi</span>
                     </button>
                   )}
               </div>
@@ -584,8 +812,8 @@ export default function CurriculumReferenceTab() {
                   }`}
                 >
                   <span>
-                    📌 Latihan Dasar ({(activeTopic.questions ?? []).length || 3}{" "}
-                    Soal)
+                    Latihan dasar (
+                    {(activeTopic.questions ?? []).length || 3} Soal)
                   </span>
                 </button>
 
@@ -601,7 +829,7 @@ export default function CurriculumReferenceTab() {
                   }`}
                 >
                   <Zap className="h-3.5 w-3.5 text-amber-500" />
-                  <span>⚡ Kuis Harian AI (10 Soal Baru/Hari)</span>
+                  <span>Kuis harian</span>
                 </button>
               </div>
 
@@ -613,7 +841,8 @@ export default function CurriculumReferenceTab() {
               ) : (activeTopic.questions ?? []).length > 0 ? (
                 <div className="space-y-4">
                   {(activeTopic.questions ?? []).map((q, idx) => {
-                    const chosen = selectedAnswers[q.id];
+                    const { choice: chosen, attempts = 0 } =
+                      selectedAnswers[q.id] ?? {};
                     const hasAnswered = Boolean(chosen);
                     const isRight = chosen === q.correct_answer;
 
@@ -627,39 +856,43 @@ export default function CurriculumReferenceTab() {
                         </p>
 
                         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          {q.options.map((opt) => {
+                          {q.options.map((opt, optionIndex) => {
                             const isChosen = chosen === opt;
                             const isCorrectOption = opt === q.correct_answer;
 
                             let style =
                               "border-slate-200 bg-white text-slate-800 hover:border-indigo-300 hover:bg-indigo-50/40";
-                            if (hasAnswered) {
-                              if (isCorrectOption) {
-                                style =
-                                  "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold";
-                              } else if (isChosen) {
-                                style =
-                                  "border-rose-400 bg-rose-50 text-rose-950";
-                              } else {
-                                style =
-                                  "border-slate-200 bg-white/60 text-slate-500";
-                              }
+                            if (isRight) {
+                              style = isCorrectOption
+                                ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold"
+                                : "border-slate-200 bg-white/60 text-slate-500";
+                            } else if (isChosen) {
+                              style =
+                                "border-amber-400 bg-amber-50 text-amber-950";
                             }
 
                             return (
                               <button
                                 key={opt}
                                 type="button"
+                                disabled={isRight}
                                 onClick={() => handleSelectOption(q.id, opt)}
                                 className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-[15px] transition-colors ${style}`}
                               >
-                                <span>{opt}</span>
-                                {hasAnswered && isCorrectOption && (
+                                <span className="flex items-start gap-2">
+                                  <span className="font-semibold">
+                                    {String.fromCharCode(65 + optionIndex)}.
+                                  </span>
+                                  <span>{opt}</span>
+                                </span>
+                                {isRight && isCorrectOption && (
                                   <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
                                 )}
-                                {hasAnswered && isChosen && !isCorrectOption && (
-                                  <XCircle className="h-4 w-4 shrink-0 text-rose-600" />
-                                )}
+                                {hasAnswered &&
+                                  isChosen &&
+                                  !isCorrectOption && (
+                                    <XCircle className="h-4 w-4 shrink-0 text-amber-700" />
+                                  )}
                               </button>
                             );
                           })}
@@ -673,12 +906,27 @@ export default function CurriculumReferenceTab() {
                                 : "border-amber-200 bg-amber-50 text-amber-950"
                             }`}
                           >
-                            <p className="font-bold">
-                              {isRight
-                                ? "✅ Jawabanmu tepat!"
-                                : `💡 Jawaban paling tepat: "${q.correct_answer}"`}
-                            </p>
-                            <p className="mt-1">{q.explanation_id}</p>
+                            <div role="status" aria-live="polite">
+                              <p className="font-bold">
+                                {isRight
+                                  ? attempts > 1
+                                    ? "Berhasil kamu perbaiki!"
+                                    : "Tepat!"
+                                  : attempts > 1
+                                    ? "Petunjuk lanjutan"
+                                    : "Petunjuk"}
+                              </p>
+                              <p className="mt-1">
+                                {isRight
+                                  ? q.explanation_id
+                                  : basicClue(q.prompt, attempts)}
+                              </p>
+                              {!isRight && (
+                                <p className="mt-2 font-medium">
+                                  Langsung pilih lagi, ya.
+                                </p>
+                              )}
+                            </div>
                           </div>
                         )}
                       </div>

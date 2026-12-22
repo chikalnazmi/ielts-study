@@ -1,4 +1,6 @@
 "use client";
+import LearningProgress from "./LearningProgress";
+import Sheet from "../Sheet";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
@@ -13,10 +15,9 @@ import {
   PeriodRange,
   UpdateTargetPayload,
 } from "@/types/dashboard";
-import CompactHealthBadge from "./CompactHealthBadge";
 import FlexibleProgressForm from "./FlexibleProgressForm";
 import ProgressHistoryList from "./ProgressHistoryList";
-import StudyStatsGrid from "./StudyStatsGrid";
+import StudyStatsGrid, { RANGE_OPTIONS } from "./StudyStatsGrid";
 import TargetStatusBanner from "./TargetStatusBanner";
 
 // Lazy-load modal agar tidak memperberat bundle awal halaman Dashboard
@@ -34,6 +35,7 @@ const FALLBACK_TARGET: DailyTarget = {
 };
 
 export default function DashboardClient() {
+  const [open, setOpen] = useState(false);
   const [range, setRange] = useState<PeriodRange>("daily");
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [logs, setLogs] = useState<DailyProgressLog[]>([]);
@@ -50,68 +52,40 @@ export default function DashboardClient() {
     }, 3500);
   }, []);
 
-  const fetchSummary = useCallback(
-    async (targetRange: PeriodRange, skipCache = false) => {
-      const today = getLocalDateString();
-      const cacheKey = `dashboard:summary:${targetRange}:${today}`;
-      if (!skipCache) {
-        const hit = getCached<DashboardSummary>(cacheKey);
-        if (hit) {
-          setSummary(hit);
-          setLoadingSummary(false);
-          setLoadError(null);
-          return;
-        }
-      }
+  const [revision, setRevision] = useState(0);
+  const [logsFailed, setLogsFailed] = useState(false);
+  const [today, setToday] = useState(() => getLocalDateString());
 
-      setLoadingSummary(true);
-      try {
-        const data = await apiFetch<DashboardSummary>(
-          `/api/dashboard/summary?range=${targetRange}&date=${today}&today=${today}`
-        );
-        setCached(cacheKey, data);
-        setSummary(data);
-        setLoadError(null);
-      } catch (err) {
-        setLoadError(
-          err instanceof Error
-            ? err.message
-            : "Gagal memuat ringkasan statistik dari server."
-        );
-      } finally {
-        setLoadingSummary(false);
-      }
-    },
-    []
-  );
-
-  const fetchLogs = useCallback(async (skipCache = false) => {
-    const cacheKey = "dashboard:logs";
-    if (!skipCache) {
-      const hit = getCached<DailyProgressLog[]>(cacheKey);
-      if (hit) {
-        setLogs(hit);
-        setLoadingLogs(false);
-        return;
-      }
+  useEffect(() => {
+    function checkDate() {
+      const date = getLocalDateString();
+      if (date === today) return;
+      invalidateCachePrefix("dashboard:");
+      setToday(date);
+      refresh();
     }
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    const timer = window.setTimeout(checkDate, midnight.getTime() - Date.now() + 100);
+    window.addEventListener("focus", checkDate);
+    document.addEventListener("visibilitychange", checkDate);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("focus", checkDate);
+      document.removeEventListener("visibilitychange", checkDate);
+    };
+  }, [today]);
 
+  function refresh() {
+    setLoadingSummary(true);
     setLoadingLogs(true);
-    try {
-      const data = await apiFetch<DailyProgressLog[]>("/api/progress");
-      const list = data ?? [];
-      setCached(cacheKey, list);
-      setLogs(list);
-    } catch {
-      // Error utama sudah ditangani oleh loadError bila backend mati
-    } finally {
-      setLoadingLogs(false);
-    }
-  }, []);
+    setLoadError(null);
+    setLogsFailed(false);
+    setRevision(value => value + 1);
+  }
 
   useEffect(() => {
     let active = true;
-    const today = getLocalDateString();
     const cacheKey = `dashboard:summary:${range}:${today}`;
     const hit = getCached<DashboardSummary>(cacheKey);
     if (hit) {
@@ -129,7 +103,7 @@ export default function DashboardClient() {
     (async () => {
       try {
         const data = await apiFetch<DashboardSummary>(
-          `/api/dashboard/summary?range=${range}&date=${today}&today=${today}`
+          `/api/dashboard/summary?range=${range}&date=${today}&today=${today}`,
         );
         if (!active) return;
         setCached(cacheKey, data);
@@ -140,7 +114,7 @@ export default function DashboardClient() {
         setLoadError(
           err instanceof Error
             ? err.message
-            : "Gagal memuat ringkasan statistik dari server."
+            : "Gagal memuat ringkasan statistik dari server.",
         );
       } finally {
         if (active) setLoadingSummary(false);
@@ -150,7 +124,7 @@ export default function DashboardClient() {
     return () => {
       active = false;
     };
-  }, [range]);
+  }, [range, revision, today]);
 
   useEffect(() => {
     let active = true;
@@ -174,7 +148,7 @@ export default function DashboardClient() {
         setCached("dashboard:logs", list);
         setLogs(list);
       } catch {
-        // Error utama ditangani oleh summary
+        if (active) setLogsFailed(true);
       } finally {
         if (active) setLoadingLogs(false);
       }
@@ -183,7 +157,7 @@ export default function DashboardClient() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [revision]);
 
   const handleSaveTarget = async (payload: UpdateTargetPayload) => {
     await apiFetch<DailyTarget>("/api/targets", {
@@ -191,8 +165,8 @@ export default function DashboardClient() {
       body: JSON.stringify(payload),
     });
     invalidateCachePrefix("dashboard:summary:");
-    await fetchSummary(range, true);
-    showToast("Target belajar harian berhasil diperbarui.");
+    refresh();
+    showToast("Target diperbarui.");
   };
 
   const handleAppendProgress = async (payload: AppendProgressPayload) => {
@@ -201,8 +175,8 @@ export default function DashboardClient() {
       body: JSON.stringify(payload),
     });
     invalidateCachePrefix("dashboard:");
-    await Promise.all([fetchSummary(range, true), fetchLogs(true)]);
-    showToast("Progress berhasil ditambahkan ke jurnal tanggal tersebut!");
+    refresh();
+    showToast("Aktivitas tersimpan.");
   };
 
   const handleDeleteItem = async (itemId: number) => {
@@ -210,11 +184,10 @@ export default function DashboardClient() {
       method: "DELETE",
     });
     invalidateCachePrefix("dashboard:");
-    await Promise.all([fetchSummary(range, true), fetchLogs(true)]);
-    showToast("Item aktivitas dihapus.");
+    refresh();
+    showToast("Aktivitas dihapus.");
   };
 
-  const today = getLocalDateString();
   const activeTargets = summary?.daily_targets ?? FALLBACK_TARGET;
   const activeMetrics = summary?.metrics ?? {
     estudyme_packets: 0,
@@ -230,25 +203,22 @@ export default function DashboardClient() {
       {/* Header Utama */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
-            English Journal Hub
-          </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Dashboard Belajar Harian
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900">
+            Progress
           </h1>
-          <p className="mt-1 text-[15px] text-slate-600 sm:text-[16px]">
-            Pantau target Estudyme &amp; Stimuler, lalu catat progres belajarmu
-            tiap hari.
+          <p className="mt-1 text-[15px] text-slate-600">
+            Target dan riwayat belajarmu.
           </p>
         </div>
 
         <button
           type="button"
+          disabled={!summary || !!loadError || loadingSummary}
           onClick={() => setIsTargetModalOpen(true)}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 sm:self-auto"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-[#FFFEFA] px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:bg-slate-50 sm:self-auto"
         >
           <Settings2 className="h-4 w-4 text-indigo-600" />
-          <span>Atur Target</span>
+          <span>Atur target</span>
         </button>
       </header>
 
@@ -265,12 +235,25 @@ export default function DashboardClient() {
 
       {loadError && (
         <div className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-          {loadError}
+          <p role="alert">{loadError}</p>
+          <div className="mt-2 flex flex-wrap gap-4">
+            <button className="underline" onClick={refresh}>Coba lagi</button>
+            {RANGE_OPTIONS.filter(option => option.id !== range).map(option => (
+              <button className="underline" key={option.id} onClick={() => {
+                setRange(option.id);
+                refresh();
+              }}>{option.label}</button>
+            ))}
+          </div>
         </div>
       )}
 
       {/* 1. Banner Status / Peringatan Target Hari Ini */}
+      {!loadingLogs && !logsFailed && <LearningProgress logs={logs} today={today} />}
+      {loadingSummary && <p role="status">Memuat statistik…</p>}
+      {summary && !loadingSummary && !loadError && <>
       <TargetStatusBanner
+        onRecord={() => setOpen(true)}
         todayMetrics={todayMetrics}
         targets={activeTargets}
         onOpenTargetModal={() => setIsTargetModalOpen(true)}
@@ -279,30 +262,35 @@ export default function DashboardClient() {
       {/* 2. Card Statistik Pembelajaranku */}
       <StudyStatsGrid
         range={range}
-        onRangeChange={setRange}
+        onRangeChange={next => { if (next !== range) { setLoadingSummary(true); setRange(next); } }}
         startDate={summary?.start_date ?? today}
         endDate={summary?.end_date ?? today}
         metrics={activeMetrics}
         targets={activeTargets}
         loading={loadingSummary}
       />
+      </>}
 
-      {/* 3. Form Input Fleksibel (Kiri) & Riwayat Progress (Kanan) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className="lg:col-span-6">
-          <FlexibleProgressForm onSubmit={handleAppendProgress} />
-        </div>
-        <div className="lg:col-span-6">
-          <ProgressHistoryList
-            logs={logs}
-            loading={loadingLogs}
-            onDeleteItem={handleDeleteItem}
+      <button className="ej-action" onClick={() => setOpen(true)}>
+        Catat aktivitas
+      </button>
+      {open && (
+        <Sheet title="Catat aktivitas" close={() => setOpen(false)}>
+          <FlexibleProgressForm
+            onSubmit={async (payload) => {
+              await handleAppendProgress(payload);
+              setOpen(false);
+            }}
           />
-        </div>
+        </Sheet>
+      )}
+      <div>
+        {logsFailed ? <p role="alert">Riwayat gagal dimuat. <button className="underline" onClick={refresh}>Coba lagi</button></p> : <ProgressHistoryList
+          logs={logs}
+          loading={loadingLogs}
+          onDeleteItem={handleDeleteItem}
+        />}
       </div>
-
-      {/* 4. Status Koneksi Ringkas di Footer */}
-      <CompactHealthBadge />
 
       {/* Modal Edit Target (Lazy-loaded hanya saat dibuka) */}
       {isTargetModalOpen && (

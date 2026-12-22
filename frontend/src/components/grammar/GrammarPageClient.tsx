@@ -1,4 +1,5 @@
 "use client";
+import Sheet from "../Sheet";
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
@@ -14,11 +15,7 @@ import ActiveRecallForm from "@/components/grammar/ActiveRecallForm";
 import GrammarNoteArchiveCard from "@/components/grammar/GrammarNoteArchiveCard";
 import EmptyState from "@/components/ui/EmptyState";
 import { CardListSkeleton, PageSkeleton } from "@/components/ui/PageSkeleton";
-import {
-  apiFetch,
-  formatIndonesianDate,
-  getLocalDateString,
-} from "@/lib/api";
+import { apiFetch, formatIndonesianDate, getLocalDateString } from "@/lib/api";
 import { getCached, invalidateCachePrefix, setCached } from "@/lib/cache";
 import { GrammarNote, GrammarNoteListResponse } from "@/types/grammar";
 
@@ -27,13 +24,14 @@ const CurriculumReferenceTab = dynamic(
   () => import("@/components/grammar/CurriculumReferenceTab"),
   {
     loading: () => <PageSkeleton />,
-  }
+  },
 );
 
 type GrammarTab = "notes" | "reference";
 
 export default function GrammarPageClient() {
-  const [activeTab, setActiveTab] = useState<GrammarTab>("notes");
+  const [entryOpen, setEntryOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<GrammarTab>("reference");
 
   // State Catatan Grammar & Kalender
   const [notes, setNotes] = useState<GrammarNote[]>([]);
@@ -62,7 +60,7 @@ export default function GrammarPageClient() {
       try {
         const qs = dateFilter ? `?date=${encodeURIComponent(dateFilter)}` : "";
         const data = await apiFetch<GrammarNoteListResponse>(
-          `/api/grammar-notes${qs}`
+          `/api/grammar-notes${qs}`,
         );
         setCached(cacheKey, data);
         setNotes(data.notes ?? []);
@@ -71,13 +69,13 @@ export default function GrammarPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil daftar catatan grammar dari backend."
+            : "Gagal mengambil daftar catatan grammar dari backend.",
         );
       } finally {
         setLoadingNotes(false);
       }
     },
-    []
+    [],
   );
 
   useEffect(() => {
@@ -103,7 +101,7 @@ export default function GrammarPageClient() {
           ? `?date=${encodeURIComponent(selectedDate)}`
           : "";
         const data = await apiFetch<GrammarNoteListResponse>(
-          `/api/grammar-notes${qs}`
+          `/api/grammar-notes${qs}`,
         );
         if (!active) return;
         setCached(cacheKey, data);
@@ -115,7 +113,7 @@ export default function GrammarPageClient() {
         setFetchError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil daftar catatan grammar dari backend."
+            : "Gagal mengambil daftar catatan grammar dari backend.",
         );
       } finally {
         if (active) setLoadingNotes(false);
@@ -137,7 +135,7 @@ export default function GrammarPageClient() {
     invalidateCachePrefix("grammar:notes:");
     invalidateCachePrefix("dashboard:");
     setToastMessage(
-      `Catatan grammar untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`
+      `Catatan grammar untuk ${formatIndonesianDate(savedDate)} berhasil disimpan!`,
     );
     if (selectedDate !== null && selectedDate !== savedDate) {
       setSelectedDate(savedDate);
@@ -160,7 +158,7 @@ export default function GrammarPageClient() {
 
   const totalAllNotes = Object.values(countsByDate).reduce(
     (acc, val) => acc + val,
-    0
+    0,
   );
 
   return (
@@ -171,12 +169,11 @@ export default function GrammarPageClient() {
           <span className="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200">
             Active Recall Grammar
           </span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Grammar Notes &amp; Referensi
+          <h1 className="font-serif text-3xl font-medium tracking-tight text-slate-900">
+            Grammar
           </h1>
           <p className="mt-1 text-[15px] text-slate-600">
-            Catat materi grammar dari Estudyme dengan metode Active Recall, atau
-            baca referensi kurikulum dasar A1 Oxford / Pauzan.
+            Pelajari pola, lalu catat dengan bahasamu sendiri.
           </p>
         </div>
 
@@ -189,30 +186,6 @@ export default function GrammarPageClient() {
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === "notes"}
-            onClick={() => setActiveTab("notes")}
-            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors ${
-              activeTab === "notes"
-                ? "bg-indigo-600 text-white shadow-xs"
-                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-            }`}
-          >
-            <PenLine className="h-4 w-4" />
-            <span>Catatan Estudyme</span>
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
-                activeTab === "notes"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-200 text-slate-700"
-              }`}
-            >
-              {totalAllNotes}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
             aria-selected={activeTab === "reference"}
             onClick={() => setActiveTab("reference")}
             className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors ${
@@ -222,7 +195,7 @@ export default function GrammarPageClient() {
             }`}
           >
             <BookOpen className="h-4 w-4" />
-            <span>Referensi &amp; Kuis (A1)</span>
+            <span>Materi A1</span>
             <span
               className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                 activeTab === "reference"
@@ -231,6 +204,29 @@ export default function GrammarPageClient() {
               }`}
             >
               8 Topik
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "notes"}
+            onClick={() => setActiveTab("notes")}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[15px] font-semibold transition-colors ${
+              activeTab === "notes"
+                ? "bg-indigo-600 text-white shadow-xs"
+                : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+            }`}
+          >
+            <PenLine className="h-4 w-4" />
+            <span>Catatan saya</span>
+            <span
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
+                activeTab === "notes"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-200 text-slate-700"
+              }`}
+            >
+              {totalAllNotes}
             </span>
           </button>
         </div>
@@ -250,27 +246,30 @@ export default function GrammarPageClient() {
       {/* TAB 1: CATATAN ESTUDYME (ACTIVE RECALL + KALENDER + ARSIP) */}
       {activeTab === "notes" ? (
         <div className="space-y-5 sm:space-y-6">
-          <ActiveRecallForm
-            defaultDate={selectedDate ?? getLocalDateString()}
-            onSaved={handleNoteSaved}
-          />
+          <button className="ej-action" onClick={() => setEntryOpen(true)}>
+            Tambah catatan
+          </button>
+          {entryOpen && (
+            <Sheet title="Catatan grammar" close={() => setEntryOpen(false)}>
+              <ActiveRecallForm
+                defaultDate={selectedDate ?? getLocalDateString()}
+                onSaved={async (d) => {
+                  await handleNoteSaved(d);
+                  setEntryOpen(false);
+                }}
+              />
+            </Sheet>
+          )}
 
-          <section className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-            {/* Kiri (Sticky di Desktop, Atas di HP): Kalender Bulanan */}
-            <div className="lg:col-span-5">
-              <div className="lg:sticky lg:top-6">
-                <MonthCalendar
-                  accentColor="indigo"
-                  title="Kalender Grammar"
-                  countsByDate={countsByDate}
-                  selectedDate={selectedDate}
-                  onSelectDate={setSelectedDate}
-                />
-              </div>
-            </div>
-
-            {/* Kanan: Arsip Catatan Grammar */}
-            <div className="space-y-4 lg:col-span-7">
+          <section className="space-y-4">
+            <MonthCalendar
+              accentColor="indigo"
+              title="Kalender Grammar"
+              countsByDate={countsByDate}
+              selectedDate={selectedDate}
+              onSelectDate={setSelectedDate}
+            />
+            <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 shadow-xs">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">
@@ -321,7 +320,7 @@ export default function GrammarPageClient() {
                   title={
                     selectedDate
                       ? `Belum ada catatan grammar pada ${formatIndonesianDate(
-                          selectedDate
+                          selectedDate,
                         )}`
                       : "Belum ada catatan grammar yang tersimpan"
                   }
@@ -344,7 +343,7 @@ export default function GrammarPageClient() {
         </div>
       ) : (
         /* TAB 2: REFERENSI KURIKULUM OXFORD/PAUZAN (A1) */
-        <CurriculumReferenceTab />
+        <CurriculumReferenceTab onSaved={handleNoteSaved} />
       )}
     </div>
   );

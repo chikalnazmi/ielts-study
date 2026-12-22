@@ -71,6 +71,7 @@ func SetupRouter(cfg *config.Config, db *gorm.DB) *gin.Engine {
 		protected.Use(middleware.JWTAuthMiddleware(authService))
 		{
 			protected.GET("/auth/me", authHandler.Me)
+			protected.POST("/study/sync", handlers.SyncStudy(db))
 
 			// Dashboard, Target Harian, & Catatan Progress Fleksibel
 			protected.GET("/targets", dashboardHandler.GetTargets)

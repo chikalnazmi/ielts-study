@@ -8,42 +8,45 @@
   SELURUH aplikasi otomatis berganti ke aksen sage green + netral hangat (off-white) yang lembut di mata.
 */
 @theme {
-  /* Aksen utama: sage / forest green kalem */
-  --color-indigo-50: #f3f7f3;
-  --color-indigo-100: #e4ede5;
-  --color-indigo-200: #c9dccb;
-  --color-indigo-300: #a3c2a7;
-  --color-indigo-400: #7aa381;
-  --color-indigo-500: #5a8761;
-  --color-indigo-600: #46704d;
-  --color-indigo-700: #3a5b40;
-  --color-indigo-800: #304a35;
-  --color-indigo-900: #283c2c;
-  --color-indigo-950: #142018;
+  /* Aksen utama: warm sage & deep green (English Journal system) */
+  --color-indigo-50: #f1f5ed;
+  --color-indigo-100: #e5eddf;
+  --color-indigo-200: #d1dec8;
+  --color-indigo-300: #adc2a2;
+  --color-indigo-400: #7fa078;
+  --color-indigo-500: #3c7559;
+  --color-indigo-600: #205842;
+  --color-indigo-700: #193f32;
+  --color-indigo-800: #16372c;
+  --color-indigo-900: #132e25;
+  --color-indigo-950: #0d211a;
 
-  /* Netral hangat (off-white) menggantikan slate biru-dingin */
-  --color-slate-50: #f6f5f0;
-  --color-slate-100: #eeede6;
-  --color-slate-200: #e2e0d6;
-  --color-slate-300: #cdcabd;
-  --color-slate-400: #9a978b;
-  --color-slate-500: #706d62;
-  --color-slate-600: #55534a;
-  --color-slate-700: #403e37;
-  --color-slate-800: #2b2a25;
-  --color-slate-900: #1b1b17;
-  --color-slate-950: #0f0f0c;
+  /* Netral hangat (off-white #F8F8F3 / surface #FFFEFA) */
+  --color-slate-50: #f8f8f3;
+  --color-slate-100: #f0f0e8;
+  --color-slate-200: #e4eadf;
+  --color-slate-300: #cfd8cb;
+  --color-slate-400: #8fa096;
+  --color-slate-500: #60736a;
+  --color-slate-600: #4c5f56;
+  --color-slate-700: #394d44;
+  --color-slate-800: #294137;
+  --color-slate-900: #203e34;
+  --color-slate-950: #142821;
 
   /* Bayangan lembut & tipis (lebih ringan di GPU HP dibanding blur besar) */
   --shadow-2xs: 0 1px 1px rgb(38 48 38 / 0.04);
   --shadow-xs: 0 1px 2px rgb(38 48 38 / 0.06);
-  --shadow-sm: 0 2px 8px -2px rgb(38 48 38 / 0.08), 0 1px 2px rgb(38 48 38 / 0.04);
+  --shadow-sm:
+    0 2px 8px -2px rgb(38 48 38 / 0.08), 0 1px 2px rgb(38 48 38 / 0.04);
   --shadow-md: 0 6px 16px -6px rgb(38 48 38 / 0.12);
 }
 
 @theme inline {
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-mono:
+    var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -133,7 +136,9 @@ a {
 
 /* Target sentuh minimal 44px untuk input & tombol di layar sentuh */
 @media (pointer: coarse) {
-  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+      [type="file"]
+    ),
   select {
     min-height: 44px;
   }
@@ -155,5 +160,149 @@ a {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* English Journal workspace */
+:root {
+  --color-indigo-600: #28634e;
+  --color-indigo-700: #20543f;
+  --color-indigo-900: #163e31;
+  --color-slate-50: #f7f6f0;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.ej-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #46705d;
+}
+.ej-title,
+.ej-hero h2 {
+  font:
+    500 clamp(2rem, 4vw, 3rem)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  margin: 8px 0;
+}
+.ej-title {
+  color: #153d32;
+}
+.ej-card,
+.ej-hero {
+  padding: clamp(16px, 2.1vw, 28px);
+  border-radius: 22px;
+  border: 1px solid #e3e3d9;
+  background: white;
+}
+.ej-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(112deg, #123a30, #27604b);
+  color: #fffaf0;
+  padding: clamp(24px, 4vw, 48px);
+}
+.ej-hero .ej-label {
+  color: #c1e0ca;
+}
+.ej-hero p {
+  color: #e0eee5;
+  max-width: 43ch;
+}
+.ej-hero svg {
+  position: absolute;
+  right: 3%;
+  height: 86%;
+  top: 7%;
+  max-width: 32%;
+  z-index: -1;
+}
+.ej-action,
+.ej-choice {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 19px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 14px;
+  background: #20543f;
+  color: white;
+  transition: background 0.15s;
+}
+.ej-action:disabled {
+  opacity: 0.55;
+}
+.ej-action:hover {
+  background: #13382b;
+}
+.ej-choice[aria-pressed="false"] {
+  color: #214938;
+  background: #e4eee6;
+}
+.ej-hero .ej-action {
+  margin-top: 24px;
+  background: #f4d79e;
+  color: #18382f;
+}
+.ej-hero .ej-action:hover {
+  background: #ffebbf;
+}
+.ej-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  transition: border-color 0.2s;
+}
+.ej-tile:hover {
+  border-color: #79a187;
+}
+.ej-tile svg:first-child {
+  height: 44px;
+  width: 44px;
+  flex: none;
+  padding: 11px;
+  background: #e1eee4;
+  border-radius: 14px;
+  color: #275c47;
+}
+.ej-tile:nth-child(3n + 2) svg:first-child {
+  background: #f7e9d6;
+  color: #985627;
+}
+.ej-tile:nth-child(3n) svg:first-child {
+  background: #e8e6f4;
+  color: #615784;
+}
+.ej-input {
+  display: block;
+  background: white;
+  border: 1px solid #c9d2c9;
+  width: 100%;
+  border-radius: 12px;
+  margin-top: 6px;
+  padding: 12px;
+}
+@media (max-width: 1000px) {
+  .ej-hero svg {
+    display: none;
+  }
+}
+@media (min-width: 1001px) {
+  .ej-hero:has(svg) > div {
+    max-width: 64%;
+  }
+}
+@media (max-width: 767px) {
+  main > div:first-child {
+    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
   }
 }

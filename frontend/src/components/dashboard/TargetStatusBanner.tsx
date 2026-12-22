@@ -12,12 +12,14 @@ import { DailyTarget, PeriodMetrics } from "@/types/dashboard";
 interface TargetStatusBannerProps {
   todayMetrics: PeriodMetrics;
   targets: DailyTarget;
+  onRecord: () => void;
   onOpenTargetModal: () => void;
 }
 
 export default function TargetStatusBanner({
   todayMetrics,
   targets,
+  onRecord,
   onOpenTargetModal,
 }: TargetStatusBannerProps) {
   const deficits: string[] = [];
@@ -44,6 +46,13 @@ export default function TargetStatusBanner({
 
   const allCompleted = deficits.length === 0;
 
+  const activeCount = [targets.estudyme_packets, targets.stimuler_minutes,
+    targets.grammar_notes, targets.vocab_words].filter(value => value > 0).length;
+
+  if (!activeCount) {
+    return <button className="ej-action" onClick={onOpenTargetModal}>Pilih target harian</button>;
+  }
+
   if (allCompleted) {
     return (
       <section
@@ -57,12 +66,10 @@ export default function TargetStatusBanner({
             </div>
             <div>
               <h2 className="text-[16px] font-semibold text-emerald-950">
-                Target Hari Ini Sudah Tercapai!
+                Target hari ini tercapai!
               </h2>
               <p className="mt-0.5 text-[14px] leading-relaxed text-emerald-800 sm:text-[15px]">
-                Keren! Semua target Estudyme, Stimuler, Grammar, dan Vocab hari
-                ini sudah terpenuhi. Kamu tetap bisa menambah latihan bonus di
-                bawah.
+                {activeCount} dari {activeCount} target selesai. Kerja bagus! Kamu bisa beristirahat atau lanjut latihan bonus.
               </p>
             </div>
           </div>
@@ -111,13 +118,13 @@ export default function TargetStatusBanner({
             <span>Ubah Target</span>
           </button>
 
-          <a
-            href="#progress-form"
+          <button
+            onClick={onRecord}
             className="inline-flex items-center gap-1 rounded-xl bg-amber-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700"
           >
             <span>Catat Progress</span>
             <ArrowRight className="h-4 w-4" />
-          </a>
+          </button>
 
           {grammarGap > 0 && (
             <Link

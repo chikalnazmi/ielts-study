@@ -1,5 +1,6 @@
 "use client";
 
+import { mastery, type WordReview } from "@/lib/vocabReview";
 import { useState } from "react";
 import {
   AlertCircle,
@@ -23,6 +24,9 @@ import { VocabNote, VocabNoteSentence } from "@/types/vocab";
 
 interface VocabNoteCardProps {
   note: VocabNote;
+  review?: WordReview;
+  focusSentence: boolean;
+  onFocused: () => void;
   isMeaningHidden: boolean;
   onToggleMeaning: () => void;
   onUpdated: () => Promise<void> | void;
@@ -31,6 +35,9 @@ interface VocabNoteCardProps {
 
 export default function VocabNoteCard({
   note,
+  review,
+  focusSentence,
+  onFocused,
   isMeaningHidden,
   onToggleMeaning,
   onUpdated,
@@ -172,6 +179,9 @@ export default function VocabNoteCard({
               {formatIndonesianDate(note.note_date)}
             </span>
 
+            <span className="word-badge">
+              {mastery(review)}{review && " · Review " + formatIndonesianDate(review.date)}
+            </span>
             {note.ai_provider && (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                 <Sparkles className="h-3 w-3" />
@@ -257,12 +267,12 @@ export default function VocabNoteCard({
             {isMeaningHidden ? (
               <>
                 <Eye className="h-3.5 w-3.5" />
-                <span>👁️ Tampilkan Arti</span>
+                <span>Tampilkan arti</span>
               </>
             ) : (
               <>
                 <EyeOff className="h-3.5 w-3.5" />
-                <span>🙈 Sembunyikan Arti (Mode Kuis)</span>
+                <span>Sembunyikan arti</span>
               </>
             )}
           </button>
@@ -274,8 +284,7 @@ export default function VocabNoteCard({
             onClick={onToggleMeaning}
             className="mt-2.5 w-full rounded-xl border border-dashed border-violet-300 bg-white/80 px-4 py-3 text-left text-sm font-medium text-violet-800 transition-colors hover:bg-violet-50"
           >
-            🙈 Mode Kuis Aktif — Coba ingat arti &quot;{note.word}&quot; dalam
-            hati, lalu ketuk di sini untuk membuka jawaban.
+            Coba ingat arti &quot;{note.word}&quot;, lalu ketuk untuk membuka.
           </button>
         ) : (
           <div className="mt-2 space-y-2.5">
@@ -330,7 +339,7 @@ export default function VocabNoteCard({
             className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50/70 px-3 py-1.5 text-xs font-semibold text-violet-700 transition-colors hover:bg-violet-100"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>＋ Cek &amp; Tambah Kalimat Baru</span>
+            <span>Tambah kalimat</span>
           </button>
         </div>
 
@@ -347,7 +356,7 @@ export default function VocabNoteCard({
                 className="flex items-start gap-2.5 rounded-xl border border-emerald-200/80 bg-emerald-50/40 px-3.5 py-2.5 text-[15px] text-slate-900"
               >
                 <span className="mt-0.5 shrink-0 rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">
-                  #{idx + 1} ✅
+                  {idx + 1}
                 </span>
                 <span className="leading-relaxed">{s.sentence}</span>
               </li>
@@ -355,13 +364,26 @@ export default function VocabNoteCard({
           </ul>
         )}
 
-        {showAddForm && (
+        {(showAddForm || focusSentence) && (
           <div className="mt-3 space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5">
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
+                ref={focusSentence ? (el) => {
+                  if (!el) return;
+                  setShowAddForm(true);
+                  el.focus();
+                  el.scrollIntoView({ block: "center" });
+                  onFocused();
+                } : undefined}
+                aria-label={"Kalimat dengan " + note.word}
+                disabled={checkingSentence}
                 value={newSentence}
-                onChange={(e) => setNewSentence(e.target.value)}
+                onChange={(e) => {
+                  setNewSentence(e.target.value);
+                  setHintFeedback(null);
+                  setInlineSuccess(null);
+                }}
                 placeholder={`Buat kalimat baru memakai "${note.word}"...`}
                 className="w-full flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-[16px] text-slate-900 placeholder:text-slate-400 focus:border-violet-500 focus:outline-none"
               />
@@ -384,7 +406,7 @@ export default function VocabNoteCard({
               <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold text-amber-900">
-                    💡 Clue Perbaikan (Edit langsung di kotak atas):
+                    Petunjuk
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
                     <span
@@ -395,7 +417,7 @@ export default function VocabNoteCard({
                       }`}
                     >
                       Konteks:{" "}
-                      {hintFeedback.context_ok ? "✅ Tepat" : "⚠️ Belum Pas"}
+                      {hintFeedback.context_ok ? "Tepat" : "Perlu dicek"}
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 ${
@@ -405,11 +427,16 @@ export default function VocabNoteCard({
                       }`}
                     >
                       Grammar:{" "}
-                      {hintFeedback.grammar_ok ? "✅ Tepat" : "⚠️ Perlu Dicek"}
+                      {hintFeedback.grammar_ok ? "Tepat" : "Perlu dicek"}
                     </span>
                   </div>
                 </div>
-                <p className="mt-1.5 leading-relaxed">{hintFeedback.hint_id}</p>
+                <p role="status" className="mt-1.5 leading-relaxed">{hintFeedback.hint_id}</p>
+                <p className="mt-2 text-sm">
+                  {!hintFeedback.context_ok
+                    ? "Coba jelaskan situasinya. Apakah “" + note.word + "” sesuai dengan maksudmu?"
+                    : "Makna katanya sudah sesuai. Periksa subjek, kata kerja, dan waktu kejadian sebelum mencoba lagi."}
+                </p>
               </div>
             )}
 

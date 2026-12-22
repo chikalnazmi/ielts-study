@@ -49,10 +49,11 @@ func main() {
 		log.Fatalf("[FATAL] Backfill user_id gagal: %v", err)
 	}
 
-	log.Println("[INFO] Menjalankan AutoMigrate untuk seluruh 18 tabel...")
+	log.Println("[INFO] Menjalankan AutoMigrate untuk seluruh 19 tabel...")
 
 	modelsToMigrate := []any{
 		&models.User{},
+		&models.StudyState{},
 		&models.GrammarCategory{},
 		&models.GrammarTopic{},
 		&models.GrammarExample{},
@@ -78,6 +79,7 @@ func main() {
 
 	tableNames := []string{
 		"users",
+		"study_states",
 		"grammar_categories",
 		"grammar_topics",
 		"grammar_examples",
@@ -104,5 +106,5 @@ func main() {
 		log.Printf("[OK] Tabel terverifikasi: %s", tableNames[i])
 	}
 
-	log.Println("[DONE] Migrasi selesai dengan sukses (18 tabel aktif & terisolasi per user).")
+	log.Println("[DONE] Migrasi selesai dengan sukses (19 tabel aktif & terisolasi per user).")
 }

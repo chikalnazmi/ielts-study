@@ -1,0 +1,75 @@
+.grammar-track, .track-summary {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  line-height: 1.65;
+  font-size: 15px;
+  color: #294738;
+  overflow-wrap: anywhere;
+}
+.grammar-track {
+  border-radius: 18px;
+  padding: clamp(16px, 2.3vw, 24px);
+  border: 1px solid #d8e6d4;
+  background: linear-gradient(115deg,#eaf2e3,#f7f7ed);
+}
+.track-title, .track-title span, .track-actions, .chunk-line, .chunk-bank {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.track-title { justify-content: space-between; font-weight: 700; }
+.track-title b, .track-badge {
+  display: inline-block;
+  border-radius: 16px;
+  background: #fffcf4;
+  color: #74552c;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.track-badge { margin-top: 7px; background: #f4ecdd; }
+.track-summary { font-size: 13px; gap: 6px; }
+.track-summary summary { font-weight: 600; padding: 6px 0; cursor: pointer; }
+.track-summary small { display: block; font-size: 12px; margin-top: 8px; }
+.track-summary progress, .grammar-drill progress {
+  width: 100%;
+  accent-color: #295e43;
+  appearance: none;
+  background: #dbe6d8;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+:is(.track-summary, .grammar-drill) progress::-webkit-progress-bar { background: #dbe6d8; }
+:is(.track-summary, .grammar-drill) progress::-webkit-progress-value { background: #295e43; }
+.track-actions button { min-height: 44px; white-space: normal; gap: 6px; }
+.track-link { text-align: left; color: #1b593d; font-weight: 650; padding-block: 8px; }
+.track-link:hover { text-decoration: underline; }
+.grammar-drill {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 16px;
+  line-height: 1.6;
+}
+.grammar-drill h3 { font: 500 23px/1.4 var(--font-lora),Georgia,serif; }
+.grammar-drill li { padding: 10px 0; border-bottom: 1px solid #dce5d8; }
+.grammar-tip, .chunk-line { border-radius: 15px; padding: 16px; background: #edf4ea; }
+.chunk-line { min-height: 88px; border: 1px dashed #97b39b; color: #436250; }
+.chunk-line button, .chunk-bank button {
+  background: #fff;
+  border: 1px solid #c2d1bd;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.chunk-line button { color: #174b35; }
+.chunk-bank button:disabled { opacity: .35; }
+.chunk-bank button:enabled:hover, .chunk-line button:enabled:hover { background: #faefda; }
+@media (max-width: 640px) {
+  .track-actions button { width: 100%; }
+  .grammar-drill h3 { font-size: 20px; }
+  .grammar-drill .room .btn { width: 100%; }
+}

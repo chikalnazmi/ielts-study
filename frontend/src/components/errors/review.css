@@ -1,0 +1,66 @@
+.review-desk {
+  background: #fffefa;
+  border: 1px solid #dbe7de;
+  border-radius: 22px;
+  padding: clamp(17px, 2.4vw, 30px);
+  color: #22453b;
+  overflow-wrap: anywhere;
+}
+.review-top, .review-tools, .review-link, .pattern-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.review-top { justify-content: space-between; gap: 18px; }
+.review-top h2, .review-finish h2 {
+  font: 500 clamp(24px, 2.4vw, 32px)/1.25 var(--font-lora), Georgia, serif;
+  letter-spacing: -.025em;
+  margin: 7px 0;
+}
+.review-top p, .review-desk details, .review-badge, .review-note {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #466256;
+}
+.review-top .ej-action { gap: 8px; }
+.review-meter { display: grid; grid-template-columns: 1fr 1.25fr 1fr; margin: 20px 0; gap: 9px; }
+.review-meter span {
+  border-radius: 14px;
+  padding: 13px 6px;
+  background: #edf2f0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.review-meter span:nth-child(2) { color: #7b4c21; background: #fcf1df; }
+.review-meter span:last-child { background: #e6f0e1; }
+.review-meter b { display: block; font-size: 22px; }
+.pattern-list { font-size: 14px; margin-bottom: 12px; }
+.pattern-list span, .review-badge {
+  border-radius: 12px;
+  background: #edf4ef;
+  padding: 6px 10px;
+}
+.review-badge { display: inline-block; margin-bottom: 12px; font-size: 13px; }
+.review-desk summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+.review-desk details small { display: block; margin-top: 6px; }
+.review-link { display: inline-flex; color: #205842; font-weight: 650; margin-block: 12px; font-size: 14px; }
+.review-stage progress { width: 100%; height: 8px; accent-color: #255945; }
+.review-finish { display: grid; gap: 14px; }
+.review-finish > div:not(.ej-label), .review-note {
+  background: #f0f5ea;
+  padding: 15px;
+  border-radius: 14px;
+  line-height: 1.65;
+}
+.review-note { margin: 12px 0; }
+.error-steps { display: flex; gap: 5px; margin-block: 14px; font-size: 13px; }
+.error-steps li { flex: 1; padding: 9px 5px; border-radius: 10px; text-align: center; background:#f2f4ed; }
+.error-steps [aria-current] { background: #215642; color: white; font-weight: 600; }
+@media (max-width: 580px) {
+  .review-top button, .review-tools button { width: 100%; }
+  .review-meter { gap: 6px; }
+  .review-meter span, .error-steps { font-size: 12px; }
+  .review-stage .room .btn { width: 100%; }
+}
